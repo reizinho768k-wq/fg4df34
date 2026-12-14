@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Painel — SubNess</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/theme.css">
+  <link rel="stylesheet" href="assets/css/arena.css">
+  <link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body class="app-body">
+  <div class="sb-overlay" id="sbOverlay"></div>
+
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="sb-brand">
+        <a class="brand" href="index.html">
+          <span class="brand-mark"><span data-icon="bolt" data-size="17"></span></span>
+          <span class="brand-name">Sub<span>Ness</span></span>
+        </a>
+        <span class="pill blue sb-beta">BETA</span>
+      </div>
+
+      <nav class="sb-nav">
+        <span class="sb-label">Principal</span>
+        <button class="sb-item active" data-view="dashboard"><span data-icon="layout" data-size="18"></span> Visão geral</button>
+        <button class="sb-item" data-view="links"><span data-icon="link2" data-size="18"></span> Meus links <span class="sb-count" id="sbLinkCount">0</span></button>
+        <button class="sb-item" data-view="ranking"><span data-icon="trophy" data-size="18"></span> Ranking <span class="tag hot">HOT</span></button>
+        <button class="sb-item" data-view="reports"><span data-icon="chart" data-size="18"></span> Relatórios</button>
+
+        <span class="sb-label" style="margin-top:14px">Conta</span>
+        <button class="sb-item" data-view="profile"><span data-icon="user" data-size="18"></span> Meu perfil</button>
+        <a class="sb-item" href="index.html"><span data-icon="home" data-size="18"></span> Página inicial</a>
+      </nav>
+
+      <div class="sb-bottom">
+        <a class="sb-create" href="etapa.html"><span data-icon="plus" data-size="17"></span> Criar novo link</a>
+
+        <div class="sb-plan" id="sbPlan">
+          <div class="skeleton" style="height:88px;border-radius:12px"></div>
+        </div>
+
+        <div class="sb-user" id="sbUser">
+          <span class="avatar" style="--size:34px">?</span>
+          <div class="grow"><div class="skeleton" style="height:10px;width:80px"></div></div>
+        </div>
+      </div>
+    </aside>
+
+    <div class="app-main">
+      <header class="app-topbar">
+        <button class="sb-toggle" id="sbToggle" aria-label="Abrir menu"><span data-icon="menu" data-size="19"></span></button>
+        <div class="crumb"><span class="muted">Painel</span><span class="crumb-sep">/</span><strong id="crumb">Visão geral</strong></div>
+        <div class="top-actions">
+          <button class="top-btn" id="newsBtn"><span data-icon="sparkles" data-size="16"></span><span class="hide-sm">Novidades</span><span class="notif-dot"></span></button>
+          <button class="top-btn" data-view="reports"><span data-icon="chart" data-size="16"></span><span class="hide-sm">Relatórios</span></button>
+          <button class="top-btn danger" id="logoutTop"><span data-icon="logout" data-size="16"></span><span class="hide-sm">Sair</span></button>
+          <button class="top-avatar" id="topAvatar" title="Meu perfil" aria-label="Meu perfil"><span class="avatar" style="--size:32px">?</span></button>
+        </div>
+      </header>
+
+      <main class="app-content" id="appView">
+        <div class="view-head">
+          <div>
+            <div class="skeleton" style="width:280px;height:30px;border-radius:8px"></div>
+            <div class="skeleton" style="width:380px;height:13px;border-radius:6px;margin-top:10px"></div>
+          </div>
+        </div>
+        <div class="stat-grid">
+          <div class="skeleton" style="height:116px;border-radius:16px"></div>
+          <div class="skeleton" style="height:116px;border-radius:16px"></div>
+          <div class="skeleton" style="height:116px;border-radius:16px"></div>
+          <div class="skeleton" style="height:116px;border-radius:16px"></div>
+        </div>
+        <div class="grid-2 mt-3">
+          <div class="skeleton" style="height:300px;border-radius:16px"></div>
+          <div class="skeleton" style="height:300px;border-radius:16px"></div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- novidades -->
+  <div class="modal-root" id="newsModal" hidden>
+    <div class="modal-backdrop" data-close-news></div>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="newsTitle">
+      <div class="modal-head">
+        <span class="mic" style="color:#ff9bb3;background:rgba(255,61,113,.1);border-color:rgba(255,61,113,.25)"><span data-icon="sparkles" data-size="18"></span></span>
+        <div><h3 id="newsTitle">Novidades do SubNess</h3><p>Atualizações da comunidade e do painel</p></div>
+        <button class="modal-close" data-close-news aria-label="Fechar"><span data-icon="close" data-size="16"></span></button>
+      </div>
+      <div class="modal-body">
+        <div class="news-item">
+          <span class="news-ic gold"><span data-icon="swords" data-size="18"></span></span>
+          <div>
+            <strong>Batalha pelo topo chegou</strong>
+            <p>A aba Ranking agora tem uma arena animada: Top 1 contra Top 2, com HP, rounds e crítico. Quem tem mais desbloqueios na semana defende o cinturão.</p>
+            <span class="news-date">Agora · Arena</span>
+          </div>
+        </div>
+        <div class="news-item">
+          <span class="news-ic blue"><span data-icon="trophy" data-size="18"></span></span>
+          <div>
+            <strong>Ranking semanal e níveis</strong>
+            <p>Os destaques dos últimos 7 dias aparecem no pódio, com conversão, visitas e desbloqueios. Evolua de Bronze a Diamante acumulando desbloqueios.</p>
+            <span class="news-date">Esta semana · Ranking</span>
+          </div>
+        </div>
+        <div class="news-item">
+          <span class="news-ic pink"><span data-icon="link2" data-size="18"></span></span>
+          <div>
+            <strong>Editor com templates e fundos</strong>
+            <p>Escolha entre 5 templates, 6 fundos, efeitos de pétalas e personalize as cores do seu link em poucos cliques.</p>
+            <span class="news-date">Editor · Templates</span>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button class="btn btn-primary" data-close-news>Fechar</button>
+        <button class="btn btn-ghost" data-go-ranking>Ir para o ranking <span data-icon="arrowRight" data-size="15"></span></button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="assets/js/inicio.js"></script>
+</body>
+</html>

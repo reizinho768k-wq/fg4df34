@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SubNess — Transforme cada link em crescimento</title>
+  <meta name="description" content="Crie links bloqueados com ações no YouTube, Instagram, TikTok, Discord e mais. Anti-burla, rankings semanais e arena de criadores.">
+  <meta name="theme-color" content="#04070f">
+  <meta property="og:title" content="SubNess — Transforme cada link em crescimento">
+  <meta property="og:description" content="Links bloqueados com ações sociais, anti-burla e ranking semanal com batalha pelo topo.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/theme.css">
+  <link rel="stylesheet" href="assets/css/arena.css">
+  <link rel="stylesheet" href="assets/css/landing.css">
+</head>
+<body class="landing">
+  <div class="landing-bg" aria-hidden="true">
+    <div class="bg-a"></div>
+    <div class="bg-b"></div>
+    <div class="grid"></div>
+    <span class="orb o1"></span>
+    <span class="orb o2"></span>
+  </div>
+
+  <header class="site-head" id="siteHead">
+    <div class="container head-inner">
+      <a class="brand" href="index.html" aria-label="SubNess — início">
+        <span class="brand-mark"><span data-icon="bolt" data-size="17"></span></span>
+        <span class="brand-name">Sub<span>Ness</span></span>
+      </a>
+      <nav class="site-nav">
+        <a href="#como">Como funciona</a>
+        <a href="#templates">Templates</a>
+        <a href="#ranking">Ranking</a>
+        <a href="#faq">Dúvidas</a>
+      </nav>
+      <div class="head-actions" id="headActions">
+        <a class="btn btn-ghost btn-sm hide-sm" href="#auth" data-goto-login>Entrar</a>
+        <a class="btn btn-primary btn-sm hide-sm" href="#auth" data-goto-register>Criar conta</a>
+        <button class="mobile-toggle" id="mobileToggle" aria-label="Abrir menu" aria-expanded="false">
+          <span data-icon="menu" data-size="19"></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="mobile-panel" id="mobilePanel">
+    <a href="#como">Como funciona</a>
+    <a href="#templates">Templates</a>
+    <a href="#ranking">Ranking</a>
+    <a href="#faq">Dúvidas</a>
+    <a href="adm24.html">Painel administrativo</a>
+    <div class="m-actions" id="mobileActions">
+      <a class="btn btn-ghost btn-sm" href="#auth">Entrar</a>
+      <a class="btn btn-primary btn-sm" href="#auth">Criar conta</a>
+    </div>
+  </div>
+
+  <main>
+    <!-- ================= HERO ================= -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <span class="eyebrow"><span class="new">NOVO</span> Arena de ranking: batalha pelo topo</span>
+          <h1>Transforme cada link em <span class="grad-text">crescimento.</span></h1>
+          <p class="hero-sub">Crie links bloqueados com ações no YouTube, Instagram, TikTok, Discord e mais. Proteção anti-burla, análises completas e um ranking que transforma sua comunidade em arena.</p>
+
+          <ul class="hero-features">
+            <li>
+              <span class="fic"><span data-icon="link2"></span></span>
+              <div><strong>Links bloqueados com 16 tipos de ação</strong><span>Inscrever, curtir, comentar, seguir e entrar — tudo em um só link.</span></div>
+            </li>
+            <li>
+              <span class="fic"><span data-icon="shieldCheck"></span></span>
+              <div><strong>Anti-burla verificado no servidor</strong><span>Cada etapa é registrada. O destino só abre depois das ações.</span></div>
+            </li>
+            <li>
+              <span class="fic"><span data-icon="chart"></span></span>
+              <div><strong>Análises, relatórios e rankings</strong><span>Visitas, conversão, desbloqueios e batalha semanal entre criadores.</span></div>
+            </li>
+          </ul>
+
+          <div class="hero-cta">
+            <a class="btn btn-primary btn-lg" href="#auth" data-goto-register>Começar grátis <span data-icon="arrowRight" data-size="18"></span></a>
+            <a class="btn btn-ghost btn-lg" href="#ranking"><span data-icon="trophy" data-size="18"></span> Ver ranking</a>
+          </div>
+
+          <div class="hero-proof">
+            <div class="avatars" aria-hidden="true">
+              <span class="avatar" style="--size:28px;background:linear-gradient(135deg,#ff6b8b,#7c4dff)">KL</span>
+              <span class="avatar" style="--size:28px;background:linear-gradient(135deg,#2f80ff,#2ee6a8)">SF</span>
+              <span class="avatar" style="--size:28px;background:linear-gradient(135deg,#ffc43d,#ff7a2e);color:#2a1900">BX</span>
+              <span class="avatar" style="--size:28px;background:linear-gradient(135deg,#7c4dff,#2f80ff)">+</span>
+            </div>
+            <div class="proof-txt"><b data-stat="creators">0</b> criadores já estão construindo suas comunidades.</div>
+          </div>
+
+          <div class="proof-stats">
+            <div class="proof-stat"><strong data-stat="creators">0</strong><span>criadores</span></div>
+            <div class="proof-stat"><strong data-stat="links">0</strong><span>links criados</span></div>
+            <div class="proof-stat"><strong data-stat="unlocks">0</strong><span>desbloqueios</span></div>
+          </div>
+        </div>
+
+        <!-- AUTH -->
+        <div class="auth-wrap" id="auth">
+          <div class="auth-glow" aria-hidden="true"></div>
+          <div class="auth-card" id="authCard">
+            <span class="auth-badge"><span data-icon="shieldCheck" data-size="11"></span> ACESSO SEGURO</span>
+            <div class="auth-tabs" id="authTabs" role="tablist">
+              <button type="button" class="active" data-auth-tab="login" role="tab" aria-selected="true">Entrar</button>
+              <button type="button" data-auth-tab="register" role="tab" aria-selected="false">Criar conta</button>
+            </div>
+            <div class="auth-body" id="authBody">
+              <!-- login -->
+              <form class="auth-form" id="loginForm" novalidate>
+                <div class="auth-icon"><span data-icon="lock" data-size="18"></span></div>
+                <h2>Bem-vindo de volta</h2>
+                <p class="auth-sub">Entre para gerenciar seus links e análises.</p>
+                <div class="auth-error" data-error></div>
+                <div class="field">
+                  <label for="loginEmail">Email</label>
+                  <div class="input-wrap"><span data-icon="mail" data-size="17"></span><input id="loginEmail" name="email" type="email" autocomplete="email" placeholder="voce@email.com" required></div>
+                </div>
+                <div class="field">
+                  <label for="loginPass">Senha</label>
+                  <div class="input-wrap">
+                    <span data-icon="lock" data-size="17"></span>
+                    <input id="loginPass" name="password" type="password" autocomplete="current-password" placeholder="Mínimo 6 caracteres" required>
+                    <button type="button" class="toggle-pass" data-toggle-pass aria-label="Mostrar senha"><span data-icon="eye" data-size="17"></span></button>
+                  </div>
+                </div>
+                <div class="auth-row">
+                  <label class="check"><input type="checkbox" id="rememberMe" checked> Lembrar de mim</label>
+                  <button type="button" class="auth-link" data-forgot>Esqueci minha senha</button>
+                </div>
+                <button class="btn btn-primary btn-block auth-submit" type="submit" id="loginBtn"><span data-icon="arrowRight" data-size="18"></span> Entrar</button>
+                <div class="auth-foot"><span data-icon="shieldCheck" data-size="12"></span> Conexão segura · seus dados ficam no Firebase</div>
+                <a class="auth-admin-link" href="adm24.html"><span data-icon="settings" data-size="12"></span> Painel administrativo</a>
+              </form>
+
+              <!-- cadastro -->
+              <form class="auth-form" id="registerForm" hidden novalidate>
+                <div class="auth-icon"><span data-icon="sparkles" data-size="18"></span></div>
+                <h2>Crie sua conta</h2>
+                <p class="auth-sub">Leve menos de 1 minuto. Depois é só criar seu primeiro link.</p>
+                <div class="auth-error" data-error></div>
+                <div class="field">
+                  <label for="regName">Nome</label>
+                  <div class="input-wrap"><span data-icon="user" data-size="17"></span><input id="regName" name="name" type="text" autocomplete="name" placeholder="Como podemos te chamar?" required maxlength="40"></div>
+                </div>
+                <div class="field">
+                  <label for="regEmail">Email</label>
+                  <div class="input-wrap"><span data-icon="mail" data-size="17"></span><input id="regEmail" name="email" type="email" autocomplete="email" placeholder="voce@email.com" required></div>
+                </div>
+                <div class="field">
+                  <label for="regPass">Senha</label>
+                  <div class="input-wrap">
+                    <span data-icon="lock" data-size="17"></span>
+                    <input id="regPass" name="password" type="password" autocomplete="new-password" placeholder="Mínimo 6 caracteres" required>
+                    <button type="button" class="toggle-pass" data-toggle-pass aria-label="Mostrar senha"><span data-icon="eye" data-size="17"></span></button>
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="regPass2">Confirmar senha</label>
+                  <div class="input-wrap">
+                    <span data-icon="lock" data-size="17"></span>
+                    <input id="regPass2" name="password2" type="password" autocomplete="new-password" placeholder="Repita a senha" required>
+                    <button type="button" class="toggle-pass" data-toggle-pass aria-label="Mostrar senha"><span data-icon="eye" data-size="17"></span></button>
+                  </div>
+                </div>
+                <label class="check"><input type="checkbox" id="regTerms" required> <span>Li e aceito os <button type="button" class="auth-link" data-terms>Termos de Uso</button> e a <button type="button" class="auth-link" data-privacy>Política de Privacidade</button>.</span></label>
+                <button class="btn btn-primary btn-block auth-submit" type="submit" id="registerBtn"><span data-icon="sparkles" data-size="18"></span> Criar minha conta</button>
+                <div class="auth-hint">Sua conta começa no plano <b style="color:#d9a264">Bronze</b> e evolui com os desbloqueios.</div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= PLATAFORMAS ================= -->
+    <div class="platform-strip">
+      <div class="container platform-inner">
+        <span class="pl-label">Ações em todas as redes</span>
+        <span class="pl-item yt"><span data-icon="youtube" data-size="18"></span> YouTube</span>
+        <span class="pl-item ig"><span data-icon="instagram" data-size="18"></span> Instagram</span>
+        <span class="pl-item tt"><span data-icon="tiktok" data-size="18"></span> TikTok</span>
+        <span class="pl-item dc"><span data-icon="discord" data-size="18"></span> Discord</span>
+        <span class="pl-item tg"><span data-icon="telegram" data-size="18"></span> Telegram</span>
+        <span class="pl-item tw"><span data-icon="twitter" data-size="18"></span> X / Twitter</span>
+      </div>
+    </div>
+
+    <!-- ================= COMO FUNCIONA ================= -->
+    <section class="section" id="como">
+      <div class="container">
+        <div class="section-head">
+          <div class="sh-copy">
+            <span class="eyebrow"><span data-icon="zap" data-size="13"></span> Simples de criar, impossível de burlar</span>
+            <h2>Do link ao topo em 3 passos</h2>
+            <p class="section-sub">Você escolhe o destino e as ações. O visitante desbloqueia. O ranking registra tudo — e a arena mostra quem manda.</p>
+          </div>
+          <div class="sh-actions"><a class="btn btn-ghost btn-sm" href="#templates">Ver templates <span data-icon="arrowRight" data-size="15"></span></a></div>
+        </div>
+        <div class="steps-grid">
+          <article class="step-card reveal">
+            <span class="step-num">PASSO 01</span>
+            <div class="step-ic"><span data-icon="link2" data-size="21"></span></div>
+            <h3>Crie o link bloqueado</h3>
+            <p>Cole o endereço final — MediaFire, Drive, Telegram, loja ou qualquer URL — e defina o título e o visual do conteúdo.</p>
+            <div class="step-line"></div>
+          </article>
+          <article class="step-card reveal">
+            <span class="step-num">PASSO 02</span>
+            <div class="step-ic"><span data-icon="mousePointer" data-size="21"></span></div>
+            <h3>Escolha as ações</h3>
+            <p>Inscrever no canal, curtir, comentar, seguir no Instagram, entrar no Discord. Até 16 tipos, na ordem que você quiser.</p>
+            <div class="step-line"></div>
+          </article>
+          <article class="step-card reveal">
+            <span class="step-num">PASSO 03</span>
+            <div class="step-ic"><span data-icon="trophy" data-size="21"></span></div>
+            <h3>Desbloqueie e suba no ranking</h3>
+            <p>Cada desbloqueio vira ponto. acompanhe visitas, conversão e a arena semanal onde o Top 1 defende o cinturão.</p>
+            <div class="step-line"></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= TEMPLATES ================= -->
+    <section class="section" id="templates" style="padding-top:20px">
+      <div class="container">
+        <div class="section-head">
+          <div class="sh-copy">
+            <span class="eyebrow"><span data-icon="palette" data-size="13"></span> Comece com estilo</span>
+            <h2>Templates prontos, identidade sua</h2>
+            <p class="section-sub">Visual, papel de parede e ações organizadas. Escolha um e personalize em segundos no editor.</p>
+          </div>
+          <div class="sh-actions"><a class="btn btn-primary btn-sm" href="etapa.html">Abrir editor <span data-icon="arrowUpRight" data-size="15"></span></a></div>
+        </div>
+        <div class="tpl-grid">
+          <article class="tpl-card tpl-1">
+            <div class="tpl-bg" style="background-image:url('assets/img/fundo-2.jpg')"></div>
+            <span class="tpl-tag">Mais usado</span>
+            <div class="tpl-content">
+              <span class="tpl-emblem" style="color:#ff5b6d"><span data-icon="youtube" data-size="16"></span></span>
+              <h3>YouTube Pro</h3>
+              <div class="tpl-pills">
+                <span class="tpl-pill"><span data-icon="youtube" data-size="9"></span> Inscrever no canal</span>
+                <span class="tpl-pill"><span data-icon="play" data-size="9"></span> Curtir vídeo</span>
+                <span class="tpl-pill"><span data-icon="comment" data-size="9"></span> Comentar no vídeo</span>
+              </div>
+            </div>
+          </article>
+          <article class="tpl-card tpl-2">
+            <div class="tpl-bg" style="background-image:url('assets/img/fundo-4.jpg')"></div>
+            <span class="tpl-tag">Gamers</span>
+            <div class="tpl-content">
+              <span class="tpl-emblem" style="color:#b49aff"><span data-icon="gamepad" data-size="16"></span></span>
+              <h3>Gamer Neon</h3>
+              <div class="tpl-pills">
+                <span class="tpl-pill"><span data-icon="youtube" data-size="9"></span> Inscrever no canal</span>
+                <span class="tpl-pill"><span data-icon="discord" data-size="9"></span> Entrar no servidor</span>
+                <span class="tpl-pill"><span data-icon="tiktok" data-size="9"></span> Seguir no TikTok</span>
+              </div>
+            </div>
+          </article>
+          <article class="tpl-card tpl-3">
+            <div class="tpl-bg" style="background-image:url('assets/img/fundo-1.jpg')"></div>
+            <span class="tpl-tag">Anime</span>
+            <div class="tpl-content">
+              <span class="tpl-emblem" style="color:#ff9ec7"><span data-icon="sparkles" data-size="16"></span></span>
+              <h3>Anime Night</h3>
+              <div class="tpl-pills">
+                <span class="tpl-pill"><span data-icon="youtube" data-size="9"></span> Inscrever no canal</span>
+                <span class="tpl-pill"><span data-icon="instagram" data-size="9"></span> Seguir no Instagram</span>
+                <span class="tpl-pill"><span data-icon="tiktok" data-size="9"></span> Seguir no TikTok</span>
+              </div>
+            </div>
+          </article>
+          <article class="tpl-card tpl-4">
+            <div class="tpl-bg" style="background-image:url('assets/img/fundo-5.jpg')"></div>
+            <span class="tpl-tag">Premium</span>
+            <div class="tpl-content">
+              <span class="tpl-emblem" style="color:#ffd77a"><span data-icon="crown" data-size="16"></span></span>
+              <h3>Samurai Gold</h3>
+              <div class="tpl-pills">
+                <span class="tpl-pill"><span data-icon="youtube" data-size="9"></span> Inscrever no canal</span>
+                <span class="tpl-pill"><span data-icon="play" data-size="9"></span> Curtir vídeo</span>
+                <span class="tpl-pill"><span data-icon="globe" data-size="9"></span> Visitar página</span>
+              </div>
+            </div>
+          </article>
+          <article class="tpl-card tpl-5">
+            <div class="tpl-bg" style="background-image:url('assets/img/fundo-6.jpg')"></div>
+            <span class="tpl-tag">Redes sociais</span>
+            <div class="tpl-content">
+              <span class="tpl-emblem" style="color:#ff9b8a"><span data-icon="instagram" data-size="16"></span></span>
+              <h3>Influencer</h3>
+              <div class="tpl-pills">
+                <span class="tpl-pill"><span data-icon="instagram" data-size="9"></span> Seguir no Instagram</span>
+                <span class="tpl-pill"><span data-icon="tiktok" data-size="9"></span> Seguir no TikTok</span>
+                <span class="tpl-pill"><span data-icon="twitter" data-size="9"></span> Seguir no X</span>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= RANKING ================= -->
+    <section class="rank-section" id="ranking">
+      <div class="container">
+        <div class="section-head">
+          <div class="sh-copy">
+            <span class="eyebrow"><span data-icon="trophy" data-size="13"></span> Comunidade SubNess</span>
+            <h2>Ranking <span style="color:#ffc43d">semanal</span></h2>
+            <p class="section-sub">Quem transforma visitas em conexões. Os destaques dos últimos 7 dias, com números reais da comunidade — e a arena onde o Top 1 luta pelo cinturão.</p>
+          </div>
+          <span class="rank-week"><span class="dot pulse"></span> Últimos 7 dias</span>
+        </div>
+
+        <div class="rank-summary">
+          <div class="rs-item">
+            <span class="rs-ic"><span data-icon="users" data-size="16"></span></span>
+            <div><div class="rs-val" data-week="creators">0</div><div class="rs-lbl">criadores no ranking</div></div>
+          </div>
+          <div class="rs-item">
+            <span class="rs-ic"><span data-icon="eye" data-size="16"></span></span>
+            <div><div class="rs-val" data-week="views">0</div><div class="rs-lbl">visitas na semana</div></div>
+          </div>
+          <div class="rs-item">
+            <span class="rs-ic"><span data-icon="lock" data-size="16"></span></span>
+            <div><div class="rs-val" data-week="unlocks">0</div><div class="rs-lbl">desbloqueios na semana</div></div>
+          </div>
+        </div>
+
+        <div class="podium" id="podium">
+          <div class="skeleton"></div>
+          <div class="skeleton"></div>
+          <div class="skeleton"></div>
+        </div>
+
+        <div class="arena-teaser reveal">
+          <div class="at-copy">
+            <span class="pill pink"><span class="dot red pulse"></span> Batalha pelo topo</span>
+            <h3>O ranking virou arena.</h3>
+            <p>Dois personagens entram no ringue carregando os desbloqueios dos seus criadores. Quem lidera a semana vence a batalha — e defende o topo. Entre no painel para assistir.</p>
+            <a class="btn btn-primary" href="inicio.html#ranking"><span data-icon="swords" data-size="17"></span> Entrar na arena</a>
+          </div>
+          <div class="at-visual" aria-hidden="true">
+            <div class="at-fighter a"><span data-icon="bolt" data-size="30"></span></div>
+            <span class="at-vs">VS</span>
+            <div class="at-fighter b"><span data-icon="flame" data-size="30"></span></div>
+            <div class="at-floor"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= FAQ ================= -->
+    <section class="section" id="faq">
+      <div class="container faq-wrap">
+        <div>
+          <span class="eyebrow"><span data-icon="info" data-size="13"></span> Tire suas dúvidas</span>
+          <h2 style="margin-top:12px">Perguntas frequentes</h2>
+          <p class="section-sub">Tudo o que você precisa saber antes de criar seu primeiro link bloqueado. Se faltar algo, fale com a gente.</p>
+          <a class="btn btn-ghost mt-3" href="mailto:suporte@subness.app"><span data-icon="mail" data-size="16"></span> Falar com o suporte</a>
+        </div>
+        <div class="faq-list">
+          <div class="faq-item open">
+            <button class="faq-q" type="button"><span class="qic">01</span> Como funciona o desbloqueio? <span data-icon="chevronDown" data-size="16"></span></button>
+            <div class="faq-a">O visitante abre seu link e encontra as ações que você definiu. Ao abrir cada ação e concluir o tempo de verificação, o progresso avança. Quando tudo estiver completo, o botão libera o endereço final que você cadastrou.</div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-q" type="button"><span class="qic">02</span> O que é o modo anti-burla? <span data-icon="chevronDown" data-size="16"></span></button>
+            <div class="faq-a">É a verificação que exige abrir cada ação e aguardar alguns segundos nela. Assim, cliques falsos ou automações simples não liberam o conteúdo. O progresso fica salvo na sessão do visitante.</div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-q" type="button"><span class="qic">03</span> Posso usar qualquer link de destino? <span data-icon="chevronDown" data-size="16"></span></button>
+            <div class="faq-a">Sim: MediaFire, Google Drive, Telegram, Discord, lojas, páginas de venda ou qualquer URL pública em http/https. Só não permitimos esquemas perigosos como javascript:.</div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-q" type="button"><span class="qic">04</span> Como funciona o ranking semanal? <span data-icon="chevronDown" data-size="16"></span></button>
+            <div class="faq-a">Cada visita e desbloqueio nos seus links entra na contagem dos últimos 7 dias. Os três criadores com mais desbloqueios aparecem no pódio. Na arena, o Top 1 enfrenta o Top 2 e o vencedor é sempre quem tem mais desbloqueios na semana.</div>
+          </div>
+          <div class="faq-item">
+            <button class="faq-q" type="button"><span class="qic">05</span> Preciso pagar para começar? <span data-icon="chevronDown" data-size="16"></span></button>
+            <div class="faq-a">Não. A conta começa no plano Bronze, com links ilimitados durante o período de lançamento. Você evolui para Prata, Ouro e Diamante conforme acumula desbloqueios e sobe no ranking.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= CTA ================= -->
+    <section class="container" style="padding-bottom:20px">
+      <div class="cta-band reveal">
+        <div>
+          <h2>Pronto para transformar cliques em comunidade?</h2>
+          <p>Crie seu primeiro link bloqueado em menos de 2 minutos. Grátis para começar.</p>
+        </div>
+        <a class="btn btn-primary btn-lg" href="#auth" data-goto-register>Criar meu link agora <span data-icon="arrowRight" data-size="18"></span></a>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================= FOOTER ================= -->
+  <footer class="site-foot">
+    <div class="container">
+      <div class="foot-grid">
+        <div class="foot-brand">
+          <a class="brand" href="index.html">
+            <span class="brand-mark"><span data-icon="bolt" data-size="17"></span></span>
+            <span class="brand-name">Sub<span>Ness</span></span>
+          </a>
+          <p>Links bloqueados, ações sociais e ranking semanal. A comunidade certa, no lugar certo.</p>
+        </div>
+        <div class="foot-col">
+          <h4>Produto</h4>
+          <a href="inicio.html">Painel</a>
+          <a href="etapa.html">Criar link</a>
+          <a href="#templates">Templates</a>
+          <a href="#ranking">Ranking</a>
+        </div>
+        <div class="foot-col">
+          <h4>Comunidade</h4>
+          <a href="inicio.html#ranking">Arena</a>
+          <a href="#faq">Como funciona</a>
+          <a href="adm24.html">Administração</a>
+          <a href="mailto:suporte@subness.app">Suporte</a>
+        </div>
+        <div class="foot-col">
+          <h4>Legal</h4>
+          <a href="#" data-terms>Termos de uso</a>
+          <a href="#" data-privacy>Privacidade</a>
+          <a href="#faq">Anti-burla</a>
+          <a href="https://firebase.google.com" target="_blank" rel="noopener">Firebase</a>
+        </div>
+      </div>
+      <div class="foot-bottom">
+        <span>© <span id="year">2026</span> SubNess. Todos os direitos reservados.</span>
+        <span class="fb-links"><span>Feito com Firebase</span><span>v1.0</span><span class="pill green" style="height:20px;font-size:9px"><span class="dot"></span> Online</span></span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Termos -->
+  <div class="modal-root" id="termsModal" hidden>
+    <div class="modal-backdrop" data-close-modal></div>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="termsTitle">
+      <div class="modal-head">
+        <span class="mic"><span data-icon="file" data-size="18"></span></span>
+        <div><h3 id="termsTitle">Termos de uso</h3><p>SubNess · última atualização em dezembro de 2026</p></div>
+        <button class="modal-close" data-close-modal aria-label="Fechar"><span data-icon="close" data-size="16"></span></button>
+      </div>
+      <div class="modal-body">
+        <p class="small muted">Ao criar uma conta você concorda em usar a plataforma de forma ética, sem spam, conteúdo ilegal, malware ou violação de direitos autorais. Links de destino são de responsabilidade exclusiva do criador.</p>
+        <p class="small muted">O SubNess fornece a ferramenta de bloqueio e verificação. Não hospedamos os arquivos ou conteúdos de destino. Podemos remover links e contas que violem estes termos ou as políticas das plataformas integradas.</p>
+        <p class="small muted">Os dados de cadastro, links e métricas são armazenados no Firebase Realtime Database do projeto. Você pode solicitar a exclusão da conta pelo suporte.</p>
+      </div>
+      <div class="modal-foot"><button class="btn btn-primary" data-close-modal>Entendi</button></div>
+    </div>
+  </div>
+
+  <div class="modal-root" id="privacyModal" hidden>
+    <div class="modal-backdrop" data-close-modal></div>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="privacyTitle">
+      <div class="modal-head">
+        <span class="mic"><span data-icon="shield" data-size="18"></span></span>
+        <div><h3 id="privacyTitle">Política de privacidade</h3><p>SubNess · transparência e segurança</p></div>
+        <button class="modal-close" data-close-modal aria-label="Fechar"><span data-icon="close" data-size="16"></span></button>
+      </div>
+      <div class="modal-body">
+        <p class="small muted">Coletamos nome, e-mail, senha (armazenada como hash), links criados e métricas de visitas/desbloqueios. Não vendemos seus dados. As métricas são usadas para relatórios e ranking.</p>
+        <p class="small muted">Os dados ficam no Firebase Realtime Database configurado neste projeto. As regras de segurança devem ser ajustadas pelo administrador antes de uso em produção.</p>
+        <p class="small muted">Este site usa apenas armazenamento local para manter sua sessão e preferências. Nenhum cookie de rastreamento de terceiros é utilizado.</p>
+      </div>
+      <div class="modal-foot"><button class="btn btn-primary" data-close-modal>Entendi</button></div>
+    </div>
+  </div>
+
+  <script type="module" src="assets/js/landing.js"></script>
+</body>
+</html>

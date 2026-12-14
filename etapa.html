@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Criar link — SubNess</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#04070f">
+  <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/theme.css">
+  <link rel="stylesheet" href="assets/css/etapa.css">
+</head>
+<body class="editor-body">
+  <div class="editor-bg" aria-hidden="true">
+    <span class="eb-orb o1"></span>
+    <span class="eb-orb o2"></span>
+    <span class="eb-grid"></span>
+  </div>
+
+  <header class="editor-top">
+    <div class="et-left">
+      <a class="brand" href="inicio.html" aria-label="Voltar ao painel">
+        <span class="brand-mark"><span data-icon="bolt" data-size="17"></span></span>
+        <span class="brand-name">Sub<span>Ness</span></span>
+      </a>
+      <span class="et-divider"></span>
+      <span class="et-title"><span data-icon="wand" data-size="16"></span> Editor de link</span>
+      <span class="et-status" id="saveStatus"><span class="dot"></span><span id="saveStatusText">Rascunho</span></span>
+    </div>
+    <div class="et-actions">
+      <a class="btn btn-ghost btn-sm" href="inicio.html"><span data-icon="arrowLeft" data-size="15"></span> Painel</a>
+      <button class="btn btn-ghost btn-sm" id="previewBtn" type="button"><span data-icon="monitor" data-size="15"></span> Prévia real</button>
+      <button class="btn btn-primary btn-sm" id="publishBtn" type="button"><span data-icon="upload" data-size="15"></span> Publicar link</button>
+    </div>
+  </header>
+
+  <main class="editor-shell">
+    <aside class="wizard-nav" aria-label="Etapas do editor">
+      <div class="wn-head">
+        <span class="wn-kicker">PASSO A PASSO</span>
+        <h2>Monte seu link</h2>
+      </div>
+      <div class="wn-steps" id="wizardSteps">
+        <button class="wstep active" type="button" data-goto-step="content">
+          <span class="ws-num">01</span>
+          <span class="ws-txt"><b>Conteúdo</b><small>Título e destino</small></span>
+          <span class="ws-check" data-icon="check" data-size="13"></span>
+        </button>
+        <button class="wstep" type="button" data-goto-step="actions">
+          <span class="ws-num">02</span>
+          <span class="ws-txt"><b>Ações</b><small>Redes e verificações</small></span>
+          <span class="ws-check" data-icon="check" data-size="13"></span>
+        </button>
+        <button class="wstep" type="button" data-goto-step="templates">
+          <span class="ws-num">03</span>
+          <span class="ws-txt"><b>Templates</b><small>Estilo pronto</small></span>
+          <span class="ws-check" data-icon="check" data-size="13"></span>
+        </button>
+        <button class="wstep" type="button" data-goto-step="style">
+          <span class="ws-num">04</span>
+          <span class="ws-txt"><b>Estilo</b><small>Cores e efeitos</small></span>
+          <span class="ws-check" data-icon="check" data-size="13"></span>
+        </button>
+        <button class="wstep" type="button" data-goto-step="background">
+          <span class="ws-num">05</span>
+          <span class="ws-txt"><b>Fundo</b><small>Wallpaper e blur</small></span>
+          <span class="ws-check" data-icon="check" data-size="13"></span>
+        </button>
+        <button class="wstep" type="button" data-goto-step="review">
+          <span class="ws-num">06</span>
+          <span class="ws-txt"><b>Revisar</b><small>Publicar link</small></span>
+          <span class="ws-check" data-icon="check" data-size="13"></span>
+        </button>
+      </div>
+      <div class="wn-tip">
+        <span class="wn-tip-ic" data-icon="shieldCheck" data-size="17"></span>
+        <div><b>Anti-burla ativo</b><p>Cada ação exige abrir a rede e aguardar a verificação antes de liberar o destino.</p></div>
+      </div>
+    </aside>
+
+    <section class="wizard-main">
+      <div class="wizard-progress">
+        <div class="wp-bar"><span id="wizardBar" style="width:16.6%"></span></div>
+        <div class="wp-meta"><span id="stepLabel">Etapa 1 de 6 · Conteúdo</span><span id="stepPct">16%</span></div>
+      </div>
+
+      <form id="wizardForm" autocomplete="off" novalidate>
+        <!-- ================= 1. CONTEÚDO ================= -->
+        <section class="step-panel active" data-step="content">
+          <div class="panel-heading">
+            <span class="ph-ic blue" data-icon="file" data-size="19"></span>
+            <div><h1>O que tem do outro lado?</h1><p>Defina o título, o link final e como o visitante vai desbloquear.</p></div>
+          </div>
+
+          <div class="editor-card">
+            <div class="field">
+              <label for="titleInput">Título do conteúdo</label>
+              <input id="titleInput" maxlength="80" placeholder="Ex.: Pack de presets — acesso antecipado" value="">
+              <span class="hint">Aparece em destaque na página de desbloqueio. <b id="titleCount">0/80</b></span>
+            </div>
+            <div class="field">
+              <label for="destinationInput">Link de destino <span class="req">*</span></label>
+              <div class="input-wrap">
+                <span data-icon="globe" data-size="17"></span>
+                <input id="destinationInput" type="url" maxlength="800" placeholder="https://mediafire.com/... ou https://drive.google.com/...">
+              </div>
+              <span class="hint">MediaFire, Drive, Telegram, loja, página de vendas — qualquer URL pública em http/https.</span>
+            </div>
+            <div class="field">
+              <label for="descriptionInput">Descrição curta</label>
+              <textarea id="descriptionInput" maxlength="220" placeholder="Explique em uma frase o que a pessoa vai receber ao desbloquear."></textarea>
+              <span class="hint">Opcional. Uma boa descrição aumenta a conversão. <b id="descCount">0/220</b></span>
+            </div>
+            <div class="form-two">
+              <div class="field">
+                <label for="buttonLabelInput">Texto do botão final</label>
+                <input id="buttonLabelInput" maxlength="32" placeholder="Desbloquear conteúdo" value="Desbloquear conteúdo">
+              </div>
+              <div class="field">
+                <label for="autoVideoInput">Vídeo novo automático</label>
+                <label class="switch-row">
+                  <span class="switch"><input type="checkbox" id="autoVideoInput" checked><span></span></span>
+                  <span><b>Ativar recomendação</b><small>Exibe o vídeo mais recente no destino quando possível.</small></span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div class="editor-card">
+            <div class="card-title"><span class="ph-ic pink" data-icon="lock" data-size="16"></span><div><h3>Modo de acesso</h3><p>Escolha o nível de proteção do link.</p></div></div>
+            <div class="mode-grid" id="modeGrid">
+              <label class="mode-card selected">
+                <input type="radio" name="mode" value="url" checked>
+                <span class="mc-ic" data-icon="globe" data-size="19"></span>
+                <span class="mc-txt"><b>Link direto</b><small>Desbloqueia após as ações sociais.</small></span>
+                <span class="mc-radio"></span>
+              </label>
+              <label class="mode-card">
+                <input type="radio" name="mode" value="anti">
+                <span class="mc-ic" data-icon="shieldCheck" data-size="19"></span>
+                <span class="mc-txt"><b>Anti-burla+</b><small>Exige tempo mínimo em cada ação.</small></span>
+                <span class="mc-radio"></span>
+              </label>
+              <label class="mode-card">
+                <input type="radio" name="mode" value="protected">
+                <span class="mc-ic" data-icon="key" data-size="19"></span>
+                <span class="mc-txt"><b>Protegido</b><small>Além das ações, pede um código.</small></span>
+                <span class="mc-radio"></span>
+              </label>
+            </div>
+            <div class="field access-field" id="accessField" hidden>
+              <label for="accessCodeInput">Código de acesso</label>
+              <div class="input-wrap"><span data-icon="key" data-size="17"></span><input id="accessCodeInput" type="text" maxlength="32" placeholder="Ex.: SUBNESS2026"></div>
+              <span class="hint" id="accessHint">O visitante precisa digitar este código depois de concluir as ações.</span>
+            </div>
+            <label class="check-line">
+              <span class="switch"><input type="checkbox" id="securityInput" checked><span></span></span>
+              <span><b>Verificação anti-burla</b><small>Obriga abrir cada ação e aguardar alguns segundos.</small></span>
+            </label>
+          </div>
+        </section>
+
+        <!-- ================= 2. AÇÕES ================= -->
+        <section class="step-panel" data-step="actions">
+          <div class="panel-heading">
+            <span class="ph-ic purple" data-icon="layers" data-size="19"></span>
+            <div><h1>Ações para desbloquear</h1><p>Adicione as redes que o visitante precisa completar. Arraste a ordem com as setas.</p></div>
+            <span class="pill purple" id="actionCounter">0 ações</span>
+          </div>
+
+          <div class="editor-card">
+            <div class="card-title"><span class="ph-ic blue" data-icon="plus" data-size="16"></span><div><h3>Adicionar ação</h3><p>16 tipos disponíveis. Clique para incluir.</p></div></div>
+            <div class="action-catalog" id="actionCatalog"></div>
+          </div>
+
+          <div class="editor-card selected-actions-card">
+            <div class="card-title">
+              <span class="ph-ic pink" data-icon="mousePointer" data-size="16"></span>
+              <div><h3>Fluxo do visitante</h3><p>A ordem abaixo é a ordem exibida no link.</p></div>
+              <button class="btn btn-ghost btn-sm" type="button" id="clearActions">Limpar</button>
+            </div>
+            <div class="selected-actions" id="selectedActions"></div>
+          </div>
+
+          <div class="notice warn"><span data-icon="info" data-size="16"></span><div><b>Dica:</b> comece por ações simples (seguir/entrar) e deixe comentar ou visitar para o final. Fluxos de 2 a 4 ações convertem melhor.</div></div>
+        </section>
+
+        <!-- ================= 3. TEMPLATES ================= -->
+        <section class="step-panel" data-step="templates">
+          <div class="panel-heading">
+            <span class="ph-ic gold" data-icon="palette" data-size="19"></span>
+            <div><h1>Escolha um template</h1><p>Um ponto de partida com cores, fundo e ações organizadas. Personalize depois.</p></div>
+          </div>
+          <div class="template-grid" id="templateGrid"></div>
+          <div class="notice"><span data-icon="sparkles" data-size="16"></span><div>Aplicar um template troca as cores, o fundo e as ações sugeridas. Você pode editar tudo nas próximas etapas.</div></div>
+        </section>
+
+        <!-- ================= 4. ESTILO ================= -->
+        <section class="step-panel" data-step="style">
+          <div class="panel-heading">
+            <span class="ph-ic pink" data-icon="wand" data-size="19"></span>
+            <div><h1>Identidade visual</h1><p>Cores, efeitos e o texto do botão que libera o conteúdo.</p></div>
+          </div>
+
+          <div class="editor-card">
+            <div class="card-title"><span class="ph-ic pink" data-icon="palette" data-size="16"></span><div><h3>Cores de destaque</h3><p>Usadas no botão, nos ícones e nos detalhes.</p></div></div>
+            <div class="color-grid">
+              <div class="field">
+                <label for="accentInput">Cor principal</label>
+                <div class="color-input"><input type="color" id="accentInput" value="#2f80ff"><input type="text" id="accentText" maxlength="7" value="#2f80ff"></div>
+              </div>
+              <div class="field">
+                <label for="accent2Input">Cor secundária</label>
+                <div class="color-input"><input type="color" id="accent2Input" value="#ff3d71"><input type="text" id="accent2Text" maxlength="7" value="#ff3d71"></div>
+              </div>
+            </div>
+            <div class="palette-row" id="paletteRow">
+              <button type="button" class="palette" data-accent="#2f80ff" data-accent2="#ff3d71" style="--p1:#2f80ff;--p2:#ff3d71"><i></i><span>Clássico</span></button>
+              <button type="button" class="palette" data-accent="#ff3d71" data-accent2="#ff8a5c" style="--p1:#ff3d71;--p2:#ff8a5c"><i></i><span>Sunset</span></button>
+              <button type="button" class="palette" data-accent="#7c4dff" data-accent2="#2ee6a8" style="--p1:#7c4dff;--p2:#2ee6a8"><i></i><span>Neon</span></button>
+              <button type="button" class="palette" data-accent="#ffc43d" data-accent2="#ff7a2e" style="--p1:#ffc43d;--p2:#ff7a2e"><i></i><span>Gold</span></button>
+              <button type="button" class="palette" data-accent="#2ee6a8" data-accent2="#2f80ff" style="--p1:#2ee6a8;--p2:#2f80ff"><i></i><span>Mint</span></button>
+            </div>
+          </div>
+
+          <div class="editor-card">
+            <div class="card-title"><span class="ph-ic purple" data-icon="sparkles" data-size="16"></span><div><h3>Efeitos e botão</h3><p>Um toque de movimento para destacar o conteúdo.</p></div></div>
+            <div class="form-two">
+              <div class="field">
+                <label for="effectsInput">Efeito de fundo</label>
+                <select id="effectsInput">
+                  <option value="none">Nenhum</option>
+                  <option value="petals">Pétalas / anime</option>
+                  <option value="snow">Neve suave</option>
+                  <option value="sparks">Faíscas neon</option>
+                  <option value="stars">Estrelas</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="buttonLabelStyle">Texto do botão</label>
+                <input id="buttonLabelStyle" maxlength="32" value="Desbloquear conteúdo">
+              </div>
+            </div>
+            <div class="range-grid">
+              <div class="field">
+                <label for="overlayInput">Escurecer fundo <b id="overlayVal">70%</b></label>
+                <input type="range" id="overlayInput" min="0" max="95" value="70">
+              </div>
+              <div class="field">
+                <label for="blurInput">Desfoque do fundo <b id="blurVal">8px</b></label>
+                <input type="range" id="blurInput" min="0" max="20" value="8">
+              </div>
+            </div>
+            <label class="check-line">
+              <span class="switch"><input type="checkbox" id="activeInput" checked><span></span></span>
+              <span><b>Link ativo</b><small>Desative para pausar temporariamente sem apagar.</small></span>
+            </label>
+          </div>
+        </section>
+
+        <!-- ================= 5. FUNDO ================= -->
+        <section class="step-panel" data-step="background">
+          <div class="panel-heading">
+            <span class="ph-ic blue" data-icon="image" data-size="19"></span>
+            <div><h1>Papel de parede</h1><p>Escolha um dos fundos ou cole a URL de uma imagem sua.</p></div>
+          </div>
+
+          <div class="background-grid" id="backgroundGrid">
+            <button type="button" class="bg-option" data-bg="fundo-1" style="background-image:url('assets/img/fundo-1.jpg')"><span class="bg-check" data-icon="check" data-size="14"></span></button>
+            <button type="button" class="bg-option" data-bg="fundo-2" style="background-image:url('assets/img/fundo-2.jpg')"><span class="bg-check" data-icon="check" data-size="14"></span></button>
+            <button type="button" class="bg-option" data-bg="fundo-3" style="background-image:url('assets/img/fundo-3.jpg')"><span class="bg-check" data-icon="check" data-size="14"></span></button>
+            <button type="button" class="bg-option" data-bg="fundo-4" style="background-image:url('assets/img/fundo-4.jpg')"><span class="bg-check" data-icon="check" data-size="14"></span></button>
+            <button type="button" class="bg-option" data-bg="fundo-5" style="background-image:url('assets/img/fundo-5.jpg')"><span class="bg-check" data-icon="check" data-size="14"></span></button>
+            <button type="button" class="bg-option" data-bg="fundo-6" style="background-image:url('assets/img/fundo-6.jpg')"><span class="bg-check" data-icon="check" data-size="14"></span></button>
+          </div>
+
+          <div class="editor-card">
+            <div class="field">
+              <label for="customBgInput">Imagem personalizada (opcional)</label>
+              <div class="input-wrap"><span data-icon="image" data-size="17"></span><input id="customBgInput" type="url" maxlength="800" placeholder="https://seusite.com/wallpaper.jpg"></div>
+              <span class="hint">Use uma imagem pública JPG/PNG/WEBP. Ela substitui o fundo selecionado.</span>
+            </div>
+            <div class="mini-bg-preview" id="miniBgPreview"></div>
+          </div>
+        </section>
+
+        <!-- ================= 6. REVISAR ================= -->
+        <section class="step-panel" data-step="review">
+          <div class="panel-heading">
+            <span class="ph-ic green" data-icon="checkCircle" data-size="19"></span>
+            <div><h1>Tudo pronto para publicar</h1><p>Revise os detalhes. Você pode editar este link depois.</p></div>
+          </div>
+          <div class="review-grid" id="reviewGrid"></div>
+          <div class="notice" id="reviewNotice"><span data-icon="shieldCheck" data-size="16"></span><div>O link público será gerado no formato <b>index3.html?id=...</b>. Compartilhe na bio, nos stories ou no grupo.</div></div>
+        </section>
+      </form>
+
+      <footer class="wizard-foot">
+        <button class="btn btn-ghost" id="prevStep" type="button"><span data-icon="arrowLeft" data-size="16"></span> Voltar</button>
+        <div class="wf-center"><span id="footStep">Etapa 1 de 6</span></div>
+        <button class="btn btn-primary" id="nextStep" type="button">Continuar <span data-icon="arrowRight" data-size="16"></span></button>
+      </footer>
+    </section>
+
+    <aside class="preview-col">
+      <div class="preview-head">
+        <div><span class="pv-kicker">PRÉVIA AO VIVO</span><h3>Seu link</h3></div>
+        <span class="pill green" style="height:22px;font-size:9px"><span class="dot pulse"></span> atualiza</span>
+      </div>
+
+      <div class="phone-frame">
+        <div class="phone-notch"></div>
+        <div class="phone-screen" id="phoneScreen">
+          <div class="pv-bg" id="pvBg"></div>
+          <div class="pv-shade" id="pvShade"></div>
+          <div class="pv-fx" id="pvFx"></div>
+          <div class="pv-content">
+            <div class="pv-brandline"><span class="brand-mark" style="width:22px;height:22px"><span data-icon="bolt" data-size="11"></span></span> SubNess</div>
+            <span class="pv-lock" id="pvLock"><span data-icon="lock" data-size="12"></span> CONTEÚDO PROTEGIDO</span>
+            <div class="pv-creator" id="pvCreator">@criador</div>
+            <h3 id="pvTitle">Seu título aqui</h3>
+            <p id="pvDesc">Adicione uma descrição curta para explicar o que a pessoa vai receber.</p>
+            <div class="pv-chips" id="pvChips"></div>
+            <div class="pv-actions" id="pvActions"></div>
+            <button class="pv-btn" id="pvBtn" type="button"><span data-icon="lock" data-size="14"></span> <span id="pvBtnText">Desbloquear conteúdo</span></button>
+            <div class="pv-foot"><span data-icon="shieldCheck" data-size="11"></span> protegido por SubNess</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="preview-meta">
+        <div class="pm-row"><span>Modo</span><b id="pvMode">Link direto</b></div>
+        <div class="pm-row"><span>Ações</span><b id="pvActionCount">0</b></div>
+        <div class="pm-row"><span>Fundo</span><b id="pvBgName">fundo-2</b></div>
+        <div class="pm-row"><span>Destino</span><b id="pvHost">—</b></div>
+      </div>
+      <button class="btn btn-ghost btn-sm btn-block" id="previewRealBtn" type="button" style="margin-top:10px"><span data-icon="external" data-size="14"></span> Abrir prévia real</button>
+    </aside>
+  </main>
+
+  <!-- sucesso -->
+  <div class="modal-root" id="successModal" hidden>
+    <div class="modal-backdrop" data-close-success></div>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="successTitle">
+      <div class="modal-head">
+        <span class="mic" style="color:#63e8bb;background:rgba(46,230,168,.1);border-color:rgba(46,230,168,.25)"><span data-icon="checkCircle" data-size="19"></span></span>
+        <div><h3 id="successTitle">Link publicado!</h3><p>Seu link está pronto para receber visitantes.</p></div>
+        <button class="modal-close" data-close-success aria-label="Fechar"><span data-icon="close" data-size="16"></span></button>
+      </div>
+      <div class="modal-body">
+        <div class="success-link">
+          <span data-icon="link2" data-size="17"></span>
+          <input id="successLink" readonly>
+          <button class="btn btn-ghost btn-sm" id="copySuccess" type="button"><span data-icon="copy" data-size="14"></span> Copiar</button>
+        </div>
+        <div class="success-stats">
+          <div><span data-icon="layers" data-size="14"></span><b id="successActions">0</b><small>ações</small></div>
+          <div><span data-icon="shieldCheck" data-size="14"></span><b id="successMode">Direto</b><small>modo</small></div>
+          <div><span data-icon="eye" data-size="14"></span><b>0</b><small>visitas</small></div>
+        </div>
+        <div class="success-actions">
+          <a class="btn btn-primary" id="successOpen" href="#" target="_blank" rel="noopener"><span data-icon="external" data-size="16"></span> Abrir link</a>
+          <a class="btn btn-ghost" href="inicio.html"><span data-icon="layout" data-size="16"></span> Meu painel</a>
+          <button class="btn btn-ghost" id="createAnother" type="button"><span data-icon="plus" data-size="16"></span> Criar outro</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="assets/js/etapa.js"></script>
+</body>
+</html>
