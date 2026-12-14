@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -13,21 +12,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Sora:wght@400;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/theme.css">
   <link rel="stylesheet" href="assets/css/etapa.css">
-
-  <!-- MONETAG: In-Page Push -->
-  <script>
-    (function(s) {
-      s.dataset.zone = '12492863';
-      s.src = 'https://nap5k.com/tag.min.js';
-    })(
-      [document.documentElement, document.body]
-        .filter(Boolean)
-        .pop()
-        .appendChild(document.createElement('script'))
-    );
-  </script>
 </head>
-
 <body class="editor-body">
   <div class="editor-bg" aria-hidden="true">
     <span class="eb-orb o1"></span>
@@ -51,11 +36,6 @@
       <button class="btn btn-primary btn-sm" id="publishBtn" type="button"><span data-icon="upload" data-size="15"></span> Publicar link</button>
     </div>
   </header>
-
-  <!-- ANÚNCIO SUPERIOR: espaço reservado para banner Monetag -->
-  <div class="monetag-slot monetag-slot-top" aria-label="Publicidade">
-    <span>Publicidade</span>
-  </div>
 
   <main class="editor-shell">
     <aside class="wizard-nav" aria-label="Etapas do editor">
@@ -108,7 +88,7 @@
       </div>
 
       <form id="wizardForm" autocomplete="off" novalidate>
-        <!-- 1. CONTEÚDO -->
+        <!-- ================= 1. CONTEÚDO ================= -->
         <section class="step-panel active" data-step="content">
           <div class="panel-heading">
             <span class="ph-ic blue" data-icon="file" data-size="19"></span>
@@ -183,17 +163,19 @@
           </div>
         </section>
 
-        <!-- 2. AÇÕES -->
+        <!-- ================= 2. AÇÕES ================= -->
         <section class="step-panel" data-step="actions">
           <div class="panel-heading">
             <span class="ph-ic purple" data-icon="layers" data-size="19"></span>
             <div><h1>Ações para desbloquear</h1><p>Adicione as redes que o visitante precisa completar. Arraste a ordem com as setas.</p></div>
             <span class="pill purple" id="actionCounter">0 ações</span>
           </div>
+
           <div class="editor-card">
             <div class="card-title"><span class="ph-ic blue" data-icon="plus" data-size="16"></span><div><h3>Adicionar ação</h3><p>16 tipos disponíveis. Clique para incluir.</p></div></div>
             <div class="action-catalog" id="actionCatalog"></div>
           </div>
+
           <div class="editor-card selected-actions-card">
             <div class="card-title">
               <span class="ph-ic pink" data-icon="mousePointer" data-size="16"></span>
@@ -202,10 +184,11 @@
             </div>
             <div class="selected-actions" id="selectedActions"></div>
           </div>
+
           <div class="notice warn"><span data-icon="info" data-size="16"></span><div><b>Dica:</b> comece por ações simples (seguir/entrar) e deixe comentar ou visitar para o final. Fluxos de 2 a 4 ações convertem melhor.</div></div>
         </section>
 
-        <!-- 3. TEMPLATES -->
+        <!-- ================= 3. TEMPLATES ================= -->
         <section class="step-panel" data-step="templates">
           <div class="panel-heading">
             <span class="ph-ic gold" data-icon="palette" data-size="19"></span>
@@ -215,12 +198,13 @@
           <div class="notice"><span data-icon="sparkles" data-size="16"></span><div>Aplicar um template troca as cores, o fundo e as ações sugeridas. Você pode editar tudo nas próximas etapas.</div></div>
         </section>
 
-        <!-- 4. ESTILO -->
+        <!-- ================= 4. ESTILO ================= -->
         <section class="step-panel" data-step="style">
           <div class="panel-heading">
             <span class="ph-ic pink" data-icon="wand" data-size="19"></span>
             <div><h1>Identidade visual</h1><p>Cores, efeitos e o texto do botão que libera o conteúdo.</p></div>
           </div>
+
           <div class="editor-card">
             <div class="card-title"><span class="ph-ic pink" data-icon="palette" data-size="16"></span><div><h3>Cores de destaque</h3><p>Usadas no botão, nos ícones e nos detalhes.</p></div></div>
             <div class="color-grid">
@@ -241,6 +225,7 @@
               <button type="button" class="palette" data-accent="#2ee6a8" data-accent2="#2f80ff" style="--p1:#2ee6a8;--p2:#2f80ff"><i></i><span>Mint</span></button>
             </div>
           </div>
+
           <div class="editor-card">
             <div class="card-title"><span class="ph-ic purple" data-icon="sparkles" data-size="16"></span><div><h3>Efeitos e botão</h3><p>Um toque de movimento para destacar o conteúdo.</p></div></div>
             <div class="form-two">
@@ -276,12 +261,13 @@
           </div>
         </section>
 
-        <!-- 5. FUNDO -->
+        <!-- ================= 5. FUNDO ================= -->
         <section class="step-panel" data-step="background">
           <div class="panel-heading">
             <span class="ph-ic blue" data-icon="image" data-size="19"></span>
             <div><h1>Papel de parede</h1><p>Escolha um dos fundos ou cole a URL de uma imagem sua.</p></div>
           </div>
+
           <div class="background-grid" id="backgroundGrid">
             <button type="button" class="bg-option" data-bg="fundo-1" style="background-image:url('assets/img/fundo-1.jpg')"><span class="bg-check" data-icon="check" data-size="14"></span></button>
             <button type="button" class="bg-option" data-bg="fundo-2" style="background-image:url('assets/img/fundo-2.jpg')"><span class="bg-check" data-icon="check" data-size="14"></span></button>
@@ -290,6 +276,7 @@
             <button type="button" class="bg-option" data-bg="fundo-5" style="background-image:url('assets/img/fundo-5.jpg')"><span class="bg-check" data-icon="check" data-size="14"></span></button>
             <button type="button" class="bg-option" data-bg="fundo-6" style="background-image:url('assets/img/fundo-6.jpg')"><span class="bg-check" data-icon="check" data-size="14"></span></button>
           </div>
+
           <div class="editor-card">
             <div class="field">
               <label for="customBgInput">Imagem personalizada (opcional)</label>
@@ -300,7 +287,7 @@
           </div>
         </section>
 
-        <!-- 6. REVISAR -->
+        <!-- ================= 6. REVISAR ================= -->
         <section class="step-panel" data-step="review">
           <div class="panel-heading">
             <span class="ph-ic green" data-icon="checkCircle" data-size="19"></span>
@@ -323,6 +310,7 @@
         <div><span class="pv-kicker">PRÉVIA AO VIVO</span><h3>Seu link</h3></div>
         <span class="pill green" style="height:22px;font-size:9px"><span class="dot pulse"></span> atualiza</span>
       </div>
+
       <div class="phone-frame">
         <div class="phone-notch"></div>
         <div class="phone-screen" id="phoneScreen">
@@ -342,6 +330,7 @@
           </div>
         </div>
       </div>
+
       <div class="preview-meta">
         <div class="pm-row"><span>Modo</span><b id="pvMode">Link direto</b></div>
         <div class="pm-row"><span>Ações</span><b id="pvActionCount">0</b></div>
@@ -352,12 +341,7 @@
     </aside>
   </main>
 
-  <!-- ANÚNCIO INFERIOR: espaço reservado para banner Monetag -->
-  <div class="monetag-slot monetag-slot-bottom" aria-label="Publicidade">
-    <span>Publicidade</span>
-  </div>
-
-  <!-- SUCESSO -->
+  <!-- sucesso -->
   <div class="modal-root" id="successModal" hidden>
     <div class="modal-backdrop" data-close-success></div>
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="successTitle">
