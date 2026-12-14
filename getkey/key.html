@@ -1,0 +1,1690 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#070b18">
+<title>VORTEX | Key System</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23ff1744'/%3E%3Ctext x='16' y='23' font-family='Arial,sans-serif' font-size='18' font-weight='900' fill='white' text-anchor='middle'%3EV%3C/text%3E%3C/svg%3E">
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@600;700;800&display=swap');
+
+:root {
+    --red: #ff1744;
+    --red-2: #ff5c7a;
+    --red-deep: #c50035;
+    --gold: #ffd166;
+    --green: #2fe08a;
+    --sky-top: #05070f;
+    --sky-mid: #0a1026;
+    --sky-low: #18214a;
+    --text: #f4f6ff;
+    --muted: #a8b0c9;
+    --faint: #78819c;
+    --line: rgba(255, 255, 255, .1);
+    --panel: rgba(13, 17, 33, .78);
+    --font: "Inter", system-ui, -apple-system, sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, "SF Mono", monospace;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+    scroll-padding-top: 92px;
+}
+
+body {
+    min-height: 100svh;
+    font-family: var(--font);
+    color: var(--text);
+    background: var(--sky-top);
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+}
+
+/* ================= CENA DE FUNDO ================= */
+
+.scene {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+    background:
+        radial-gradient(120% 80% at 50% -10%, rgba(64, 86, 165, .28), transparent 55%),
+        linear-gradient(180deg, #05070f 0%, #0a1026 34%, #131b3d 62%, #1b2450 82%, #222c5c 100%);
+}
+
+.scene::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(130% 100% at 50% 42%, transparent 58%, rgba(2, 4, 10, .38));
+    pointer-events: none;
+}
+
+/* estrelas */
+.stars { position: absolute; inset: 0 0 30% 0; }
+
+.stars i {
+    position: absolute;
+    border-radius: 50%;
+    background: #fff;
+    opacity: .7;
+    animation: twinkleStar 4s ease-in-out infinite;
+}
+
+@keyframes twinkleStar {
+    0%, 100% { opacity: .25; }
+    50% { opacity: .95; }
+}
+
+/* lua */
+.moon-wrap {
+    position: absolute;
+    top: clamp(46px, 8vh, 110px);
+    right: 9%;
+    width: clamp(150px, 17vw, 250px);
+    aspect-ratio: 1;
+    transition: transform .5s ease-out;
+}
+
+.moon {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background:
+        radial-gradient(circle at 33% 30%, #fffef7 0%, #f9f0cd 45%, #efdfa6 72%, #e2d093 100%);
+    box-shadow:
+        0 0 60px 20px rgba(255, 246, 208, .22),
+        0 0 160px 70px rgba(255, 240, 190, .10);
+}
+
+.moon::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background:
+        radial-gradient(circle at 62% 34%, rgba(200, 181, 126, .35) 0 7%, transparent 8%),
+        radial-gradient(circle at 38% 62%, rgba(200, 181, 126, .28) 0 9%, transparent 10%),
+        radial-gradient(circle at 68% 68%, rgba(200, 181, 126, .22) 0 5%, transparent 6%),
+        radial-gradient(circle at 30% 36%, rgba(200, 181, 126, .18) 0 4%, transparent 5%);
+}
+
+/* trenó */
+.sleigh-wrap {
+    position: absolute;
+    top: clamp(112px, 17vh, 190px);
+    right: 19%;
+    width: clamp(220px, 23vw, 350px);
+    transition: transform .6s ease-out;
+}
+
+.sleigh-flight {
+    animation: sleighFlight 17s ease-in-out infinite alternate;
+}
+
+.sleigh-flight svg { display: block; width: 100%; height: auto; }
+
+@keyframes sleighFlight {
+    from { transform: translateX(13vw); }
+    to { transform: translateX(-17vw); }
+}
+
+.sleigh-bob {
+    animation: sleighBob 5.5s ease-in-out infinite;
+    transform-origin: 55% 60%;
+}
+
+@keyframes sleighBob {
+    0%, 100% { transform: translateY(0) rotate(-1.6deg); }
+    50% { transform: translateY(-11px) rotate(1.6deg); }
+}
+
+/* morros, neve, árvores e papai noel */
+.landscape {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: min(46vh, 460px);
+    min-height: 240px;
+}
+
+.landscape svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.santa {
+    position: absolute;
+    right: clamp(24px, 12vw, 190px);
+    bottom: clamp(8px, 2vh, 26px);
+    width: clamp(68px, 6.5vw, 92px);
+    filter: drop-shadow(0 16px 22px rgba(5, 8, 20, .45));
+    animation: santaBob 5s ease-in-out infinite;
+}
+
+.santa svg { display: block; width: 100%; height: auto; }
+
+@keyframes santaBob {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-4px); }
+}
+
+/* neve caindo */
+.snow { position: absolute; inset: 0; overflow: hidden; }
+
+.flake {
+    position: absolute;
+    top: -20px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 0 6px rgba(255, 255, 255, .45);
+    animation: snowfall linear infinite;
+    will-change: transform;
+}
+
+.flake.alt { animation-name: snowfallAlt; }
+
+.flake.bokeh {
+    background: rgba(255, 255, 255, .9);
+    box-shadow: 0 0 20px rgba(198, 218, 255, .6);
+    filter: blur(1.4px);
+}
+
+@keyframes snowfall {
+    0% { transform: translate3d(0, -20px, 0); opacity: 0; }
+    12% { opacity: .7; }
+    85% { opacity: .45; }
+    100% { transform: translate3d(56px, 110vh, 0); opacity: 0; }
+}
+
+@keyframes snowfallAlt {
+    0% { transform: translate3d(0, -20px, 0); opacity: 0; }
+    12% { opacity: .65; }
+    85% { opacity: .4; }
+    100% { transform: translate3d(-64px, 110vh, 0); opacity: 0; }
+}
+
+/* brilho suave que respira */
+.aurora {
+    position: absolute;
+    top: -18%;
+    left: -10%;
+    width: 65vw;
+    height: 65vw;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(84, 108, 205, .16), transparent 65%);
+    filter: blur(50px);
+    animation: auroraPulse 11s ease-in-out infinite alternate;
+}
+
+@keyframes auroraPulse {
+    from { transform: translate(0, 0) scale(.95); opacity: .7; }
+    to { transform: translate(6vw, 3vh) scale(1.12); opacity: 1; }
+}
+
+/* ================= PÁGINA ================= */
+
+.page {
+    position: relative;
+    z-index: 5;
+    width: 100%;
+    max-width: 1180px;
+    min-height: 100svh;
+    margin: 0 auto;
+    padding: 26px 32px 24px;
+    display: flex;
+    flex-direction: column;
+}
+
+/* topo */
+.topbar {
+    position: sticky;
+    top: 10px;
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex: none;
+    margin-bottom: 10px;
+    padding: 8px 12px;
+    border-radius: 16px;
+    border: 1px solid rgba(255, 255, 255, .07);
+    background: rgba(8, 11, 24, .58);
+    box-shadow: 0 14px 38px rgba(0, 0, 0, .27);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+}
+
+.top-actions {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+}
+
+.top-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(255, 209, 102, .26);
+    background: rgba(255, 209, 102, .08);
+    color: #ffe3a3;
+    font-size: 8.5px;
+    font-weight: 800;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: transform .2s, background .25s, border-color .25s;
+}
+
+.top-link:hover {
+    transform: translateY(-1px);
+    background: rgba(255, 209, 102, .16);
+    border-color: rgba(255, 209, 102, .48);
+}
+
+.top-link svg { width: 12px; height: 12px; }
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+    color: inherit;
+}
+
+.logo {
+    position: relative;
+    width: 44px;
+    height: 44px;
+    flex: none;
+    display: grid;
+    place-items: center;
+    border-radius: 13px;
+    font-size: 20px;
+    font-weight: 900;
+    letter-spacing: -.06em;
+    color: #fff;
+    background: linear-gradient(150deg, #ff5273, var(--red-deep));
+    box-shadow: 0 10px 26px rgba(255, 23, 68, .3), inset 0 1px rgba(255, 255, 255, .35);
+}
+
+.logo::after {
+    content: "";
+    position: absolute;
+    inset: -5px;
+    border: 1px solid rgba(255, 23, 68, .2);
+    border-radius: 17px;
+    animation: logoRing 3.6s ease-in-out infinite;
+}
+
+@keyframes logoRing {
+    50% { transform: scale(1.07); opacity: .35; }
+}
+
+.brand-text { display: grid; gap: 2px; }
+
+.brand-name {
+    font-size: 16px;
+    font-weight: 900;
+    letter-spacing: -.02em;
+    line-height: 1;
+}
+
+.brand-sub {
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: .26em;
+    color: var(--faint);
+    text-transform: uppercase;
+}
+
+.online {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 12px;
+    border-radius: 999px;
+    background: rgba(47, 224, 138, .07);
+    border: 1px solid rgba(47, 224, 138, .2);
+    color: #7ff0b8;
+    font-size: 8.5px;
+    font-weight: 800;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+}
+
+.online .dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 9px var(--green);
+    animation: statusPulse 1.6s infinite;
+}
+
+@keyframes statusPulse {
+    50% { opacity: .35; transform: scale(.72); }
+}
+
+/* ================= GUIRLANDA ================= */
+
+.garland {
+    position: relative;
+    height: 58px;
+    margin: 4px -10px 0;
+    flex: none;
+}
+
+.garland svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+}
+
+.garland .wire {
+    fill: none;
+    stroke: #2a3457;
+    stroke-width: 2;
+}
+
+.bulb {
+    position: absolute;
+    width: 7px;
+    height: 7px;
+    margin-left: -3.5px;
+    border-radius: 50%;
+    filter: drop-shadow(0 0 5px currentColor) drop-shadow(0 0 12px currentColor);
+    animation: bulbTwinkle 3.2s ease-in-out infinite;
+}
+
+.bulb::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: -5px;
+    width: 1.5px;
+    height: 5px;
+    background: #2a3457;
+    transform: translateX(-50%);
+}
+
+@keyframes bulbTwinkle {
+    0%, 100% { opacity: .55; }
+    50% { opacity: 1; }
+}
+
+/* ================= HOME (INÍCIO) ================= */
+
+.home {
+    display: grid;
+    place-items: center;
+    min-height: calc(100svh - 210px);
+    padding: clamp(18px, 4vh, 52px) 0 clamp(24px, 3.5vh, 40px);
+    text-align: center;
+}
+
+.home-inner {
+    display: grid;
+    justify-items: center;
+    width: 100%;
+    max-width: 760px;
+}
+
+.cta-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 30px;
+}
+
+.btn {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 52px;
+    padding: 0 24px;
+    border: 1px solid transparent;
+    border-radius: 14px;
+    overflow: hidden;
+    font-family: var(--font);
+    font-size: 11.5px;
+    font-weight: 800;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: #fff;
+    cursor: pointer;
+    transition: transform .24s, box-shadow .3s, background .3s, border-color .3s;
+    isolation: isolate;
+}
+
+.btn svg { width: 17px; height: 17px; flex: none; }
+
+.btn:hover { transform: translateY(-2px); }
+.btn:active { transform: scale(.985); }
+
+.btn.discord {
+    background: linear-gradient(135deg, #6d7bff, #4353d6);
+    border-color: rgba(140, 152, 255, .42);
+    box-shadow: 0 16px 36px rgba(88, 101, 242, .34), inset 0 1px rgba(255, 255, 255, .26);
+}
+
+.btn.discord:hover {
+    box-shadow: 0 20px 46px rgba(88, 101, 242, .46), inset 0 1px rgba(255, 255, 255, .3);
+}
+
+.btn.store {
+    background: linear-gradient(135deg, rgba(255, 209, 102, .16), rgba(255, 209, 102, .04));
+    border-color: rgba(255, 209, 102, .4);
+    color: #ffe6ae;
+    box-shadow: 0 16px 34px rgba(0, 0, 0, .3), inset 0 1px rgba(255, 255, 255, .12);
+}
+
+.btn.store:hover {
+    background: linear-gradient(135deg, rgba(255, 209, 102, .26), rgba(255, 209, 102, .08));
+    border-color: rgba(255, 209, 102, .62);
+    box-shadow: 0 20px 44px rgba(255, 184, 48, .18);
+}
+
+.btn::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    top: 0;
+    left: -130%;
+    width: 60%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .24), transparent);
+    transform: skewX(-20deg);
+}
+
+.btn:hover::before { animation: shine .8s; }
+
+.cta-note {
+    margin-top: 14px;
+    font-size: 10px;
+    letter-spacing: .06em;
+    color: var(--faint);
+}
+
+.scroll-cue {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 7px;
+    margin-top: clamp(20px, 3vh, 34px);
+    font-size: 8.5px;
+    font-weight: 800;
+    letter-spacing: .22em;
+    text-transform: uppercase;
+    color: var(--faint);
+    text-decoration: none;
+    transition: color .25s;
+}
+
+.scroll-cue:hover { color: #ffc2cd; }
+
+.scroll-cue svg {
+    width: 18px;
+    height: 18px;
+    animation: cueBounce 1.9s ease-in-out infinite;
+}
+
+@keyframes cueBounce {
+    0%, 100% { transform: translateY(-2px); opacity: .55; }
+    50% { transform: translateY(5px); opacity: 1; }
+}
+
+/* ================= GERADOR ================= */
+
+.gen {
+    display: grid;
+    justify-items: center;
+    padding: clamp(30px, 6vh, 62px) 0 clamp(34px, 6vh, 60px);
+}
+
+.gen-head {
+    display: grid;
+    justify-items: center;
+    gap: 10px;
+    margin-bottom: 26px;
+    text-align: center;
+}
+
+.gen-head .eyebrow { margin-bottom: 2px; }
+
+h2 {
+    font-size: clamp(26px, 3.2vw, 38px);
+    font-weight: 900;
+    line-height: 1.08;
+    letter-spacing: -.04em;
+}
+
+.gen-sub {
+    max-width: 430px;
+    font-size: 12.5px;
+    line-height: 1.7;
+    color: var(--muted);
+}
+
+/* texto */
+.eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 7px 13px 7px 8px;
+    border-radius: 999px;
+    background: rgba(255, 209, 102, .07);
+    border: 1px solid rgba(255, 209, 102, .22);
+    color: #ffe3a3;
+    font-size: 8.5px;
+    font-weight: 800;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+}
+
+.eyebrow .tree-badge {
+    display: grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: rgba(255, 209, 102, .14);
+    font-size: 11px;
+}
+
+h1 {
+    margin: 20px 0 18px;
+    font-size: clamp(38px, 5.4vw, 68px);
+    font-weight: 900;
+    line-height: 1.02;
+    letter-spacing: -.05em;
+    text-wrap: balance;
+}
+
+h1 em {
+    font-style: normal;
+    background: linear-gradient(100deg, #ff7d95, var(--red) 55%, #ffb3c1);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.lede {
+    max-width: 540px;
+    margin: 0 auto;
+    font-size: 14.5px;
+    line-height: 1.8;
+    color: var(--muted);
+    text-wrap: balance;
+}
+
+.perks {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 9px;
+    margin-top: 24px;
+    padding: 0;
+    list-style: none;
+}
+
+.perks li {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 12px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, .035);
+    border: 1px solid var(--line);
+    font-size: 11px;
+    font-weight: 600;
+    color: #d5dbef;
+    backdrop-filter: blur(8px);
+}
+
+.perks svg { width: 14px; height: 14px; color: #7ff0b8; flex: none; }
+
+.holiday-line {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    margin-top: 22px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    background: linear-gradient(100deg, rgba(255, 23, 68, .1), rgba(255, 23, 68, .02));
+    border: 1px solid rgba(255, 23, 68, .22);
+    font-size: 11px;
+    color: #ffd7de;
+    font-weight: 600;
+}
+
+.holiday-line .tree { font-size: 14px; line-height: 1; }
+
+.holiday-line strong {
+    color: #fff;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+}
+
+/* ================= PAINEL DA KEY ================= */
+
+.panel {
+    position: relative;
+    width: 100%;
+    max-width: 470px;
+    margin: 0 auto;
+    padding: 28px 28px 26px;
+    border-radius: 24px;
+    background: linear-gradient(168deg, rgba(27, 33, 62, .82), rgba(9, 12, 26, .92));
+    box-shadow:
+        0 40px 100px rgba(0, 0, 0, .55),
+        0 0 80px rgba(90, 110, 210, .08),
+        inset 0 1px rgba(255, 255, 255, .07);
+    backdrop-filter: blur(26px);
+    -webkit-backdrop-filter: blur(26px);
+    text-align: center;
+    animation: panelIn .9s cubic-bezier(.16, 1, .3, 1) both;
+}
+
+.panel::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(180deg, rgba(255, 255, 255, .18), rgba(255, 255, 255, .03) 45%, rgba(255, 92, 122, .22));
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    mask-composite: exclude;
+    pointer-events: none;
+}
+
+@keyframes panelIn {
+    from { opacity: 0; transform: translateY(28px) scale(.97); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.panel-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 16px;
+    text-align: left;
+}
+
+.panel-title .label {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 8.5px;
+    font-weight: 800;
+    letter-spacing: .2em;
+    text-transform: uppercase;
+    color: var(--faint);
+}
+
+.panel-title .label svg { width: 13px; height: 13px; color: #ff8ba0; }
+
+.key-chip {
+    flex: none;
+    padding: 4px 9px;
+    border-radius: 999px;
+    font-size: 8px;
+    font-weight: 800;
+    letter-spacing: .14em;
+    color: #ffc2cd;
+    background: rgba(255, 23, 68, .12);
+    border: 1px solid rgba(255, 92, 122, .28);
+}
+
+.key-value {
+    padding: 14px 0 12px;
+    font-family: var(--mono);
+    font-size: clamp(30px, 3vw, 38px);
+    font-weight: 800;
+    letter-spacing: .15em;
+    text-indent: .15em;
+    line-height: 1;
+    color: #fff;
+    text-shadow: 0 0 30px rgba(255, 92, 122, .38);
+    user-select: all;
+    -webkit-user-select: all;
+}
+
+.key-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 5px 7px;
+    min-height: 18px;
+    margin-bottom: 20px;
+    font-size: 11px;
+    color: var(--muted);
+}
+
+.key-meta b { color: #f1f3fb; font-weight: 700; font-variant-numeric: tabular-nums; }
+.key-meta .sep { color: var(--faint); }
+.key-meta .warn { color: #ff8095; font-weight: 700; }
+
+.key-meta .renew {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 9px;
+    border-radius: 7px;
+    border: 1px solid rgba(255, 92, 122, .4);
+    background: rgba(255, 23, 68, .14);
+    color: #ffc2cd;
+    font-family: var(--font);
+    font-size: 9.5px;
+    font-weight: 800;
+    letter-spacing: .04em;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.key-meta .renew:hover { background: rgba(255, 23, 68, .26); color: #fff; }
+
+.btn-copy {
+    position: relative;
+    width: 100%;
+    min-height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(255, 90, 120, .35);
+    border-radius: 13px;
+    overflow: hidden;
+    cursor: pointer;
+    color: #fff;
+    font-family: var(--font);
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: .09em;
+    text-transform: uppercase;
+    background: linear-gradient(135deg, #ff2b52, #d1003a);
+    box-shadow: 0 14px 32px rgba(255, 23, 68, .3), inset 0 1px rgba(255, 255, 255, .25);
+    transition: transform .24s, box-shadow .3s, background .3s, border-color .3s;
+    isolation: isolate;
+}
+
+.btn-copy:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 18px 42px rgba(255, 23, 68, .42), inset 0 1px rgba(255, 255, 255, .28);
+}
+
+.btn-copy:active { transform: scale(.985); }
+
+.btn-copy::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    top: 0;
+    left: -130%;
+    width: 60%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .25), transparent);
+    transform: skewX(-20deg);
+}
+
+.btn-copy:hover::before { animation: shine .8s; }
+
+@keyframes shine { to { left: 155%; } }
+
+.btn-copy .copy-idle,
+.btn-copy .copy-done { display: flex; align-items: center; gap: 9px; }
+.btn-copy .copy-done { display: none; }
+.btn-copy svg { width: 16px; height: 16px; }
+
+.btn-copy.success {
+    background: linear-gradient(135deg, #12c46b, #059a4f);
+    border-color: rgba(34, 224, 130, .4);
+    box-shadow: 0 14px 34px rgba(0, 200, 83, .3);
+}
+
+.btn-copy.success .copy-idle { display: none; }
+.btn-copy.success .copy-done { display: flex; }
+
+.divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 22px 0 12px;
+    color: var(--faint);
+    font-size: 8px;
+    font-weight: 800;
+    letter-spacing: .22em;
+    text-transform: uppercase;
+}
+
+.divider::before,
+.divider::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--line), transparent);
+}
+
+.channel {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 10px 12px;
+    margin-bottom: 9px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: rgba(255, 255, 255, .025);
+    color: var(--text);
+    text-decoration: none;
+    text-align: left;
+    transition: transform .22s, background .25s, border-color .25s, box-shadow .25s;
+}
+
+.channel:hover {
+    transform: translateY(-2px);
+    background: rgba(255, 23, 68, .06);
+    border-color: rgba(255, 92, 122, .38);
+    box-shadow: 0 10px 26px rgba(0, 0, 0, .3);
+}
+
+.channel.vip:hover {
+    background: rgba(255, 209, 102, .05);
+    border-color: rgba(255, 209, 102, .45);
+}
+
+.channel .badge {
+    width: 34px;
+    height: 34px;
+    flex: none;
+    display: grid;
+    place-items: center;
+    border-radius: 10px;
+    transition: transform .28s;
+}
+
+.channel:hover .badge { transform: rotate(-6deg) scale(1.07); }
+.channel .badge svg { width: 17px; height: 17px; }
+
+.badge.discord {
+    color: #b3bcff;
+    background: rgba(88, 101, 242, .16);
+    border: 1px solid rgba(88, 101, 242, .28);
+}
+
+.badge.whats {
+    color: #7ff0b8;
+    background: rgba(47, 224, 138, .1);
+    border: 1px solid rgba(47, 224, 138, .22);
+}
+
+.badge.store {
+    color: #ffd88a;
+    background: rgba(255, 209, 102, .12);
+    border: 1px solid rgba(255, 209, 102, .28);
+}
+
+.channel.store:hover {
+    background: rgba(255, 209, 102, .05);
+    border-color: rgba(255, 209, 102, .45);
+}
+
+.channel .txt { display: grid; gap: 2px; flex: 1; min-width: 0; }
+
+.channel .t { font-size: 10px; font-weight: 900; letter-spacing: .05em; }
+.channel.vip .t { color: var(--gold); }
+.channel.store .t { color: #ffd88a; }
+.channel .s {
+    font-size: 9px;
+    color: var(--faint);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.channel .chev {
+    width: 16px;
+    height: 16px;
+    flex: none;
+    color: var(--faint);
+    transition: transform .22s, color .22s;
+}
+
+.channel:hover .chev { transform: translateX(3px); color: var(--red-2); }
+
+/* ================= RODAPÉ ================= */
+
+.foot {
+    flex: none;
+    display: flex;
+    justify-content: center;
+    padding-top: 6px;
+}
+
+.foot span {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 13px;
+    border-radius: 999px;
+    background: rgba(6, 9, 20, .5);
+    border: 1px solid rgba(255, 255, 255, .07);
+    backdrop-filter: blur(8px);
+    color: var(--faint);
+    font-size: 8.5px;
+    letter-spacing: .08em;
+}
+
+.foot svg { width: 11px; height: 11px; }
+
+/* ================= A11Y ================= */
+
+:where(button, a):focus-visible {
+    outline: 2px solid rgba(255, 93, 122, .75);
+    outline-offset: 3px;
+    border-radius: 12px;
+}
+
+/* ================= RESPONSIVO ================= */
+
+@media (max-width: 1024px) {
+    .page { padding: 20px 24px 20px; }
+    h1 { font-size: clamp(34px, 5.4vw, 56px); }
+    .panel { max-width: 440px; padding: 24px; }
+}
+
+@media (max-width: 880px) {
+    .page { max-width: 620px; padding: 18px 20px 18px; }
+    .home { min-height: auto; padding: 34px 0 46px; }
+    h1 { font-size: clamp(34px, 8vw, 52px); }
+    .gen { padding-top: 34px; }
+    .topbar { top: 8px; }
+    .panel { max-width: 470px; }
+    .lede { max-width: 100%; }
+    .moon-wrap { top: 56px; right: 4%; width: 130px; opacity: .9; }
+    .sleigh-wrap { top: 126px; right: 10%; width: 200px; }
+    .landscape { height: 30vh; min-height: 200px; }
+    .garland { margin: 0 -8px; height: 50px; }
+}
+
+@media (max-width: 600px) {
+    .page { padding: 14px 15px 16px; }
+    .santa { display: none; }
+    .sleigh-wrap { width: 150px; top: 118px; right: 8%; }
+    .moon-wrap { width: 105px; top: 46px; }
+    .landscape { height: 26vh; min-height: 170px; }
+    .topbar { top: 6px; padding: 7px 10px; border-radius: 14px; }
+    .online { display: none; }
+    .top-link { padding: 6px 10px; font-size: 8px; }
+    .logo { width: 38px; height: 38px; border-radius: 11px; font-size: 17px; }
+    .brand-sub { letter-spacing: .18em; }
+    .home { padding: 26px 0 36px; }
+    h1 { font-size: clamp(31px, 9.4vw, 42px); margin-top: 16px; }
+    .lede { font-size: 13px; line-height: 1.75; }
+    .cta-row { width: 100%; flex-direction: column; gap: 10px; margin-top: 24px; }
+    .btn { width: 100%; min-height: 50px; }
+    .perks li { font-size: 10.5px; padding: 8px 10px; }
+    .holiday-line { font-size: 10px; }
+    .scroll-cue { margin-top: 26px; }
+    .gen-head { margin-bottom: 20px; }
+    h2 { font-size: clamp(23px, 7vw, 30px); }
+    .gen-sub { font-size: 12px; }
+    .panel { padding: 22px 18px 20px; border-radius: 20px; }
+    .key-value { font-size: 30px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- ================= CENA ================= -->
+<div class="scene" aria-hidden="true">
+
+    <div class="aurora"></div>
+    <div class="stars" id="stars"></div>
+
+    <div class="moon-wrap" id="moonWrap">
+        <div class="moon"></div>
+    </div>
+
+    <div class="sleigh-wrap" id="sleighWrap">
+        <div class="sleigh-flight">
+            <div class="sleigh-bob">
+            <svg viewBox="0 0 360 140" fill="none">
+                <defs>
+                    <g id="deer" fill="#1a2146">
+                        <ellipse cx="252" cy="78" rx="24" ry="10.5"/>
+                        <path d="M270 74 L280 56 L288 58 L278 80 Z"/>
+                        <ellipse cx="284" cy="53" rx="9.5" ry="6.2" transform="rotate(-16 284 53)"/>
+                        <path d="M292 51 l8 2 -1 5 -8 -2 z"/>
+                        <path d="M278 47 l-2 -7 6 4 z"/>
+                        <path d="M230 76 l-9 -5 7 9 z"/>
+                        <g stroke="#1a2146" stroke-width="2.6" stroke-linecap="round">
+                            <path d="M281 46 l-1 -13"/>
+                            <path d="M280 38 l-6 -6"/>
+                            <path d="M280 38 l6 -7"/>
+                            <path d="M280 33 l-3 -6"/>
+                            <path d="M280 33 l4 -6"/>
+                        </g>
+                        <g stroke="#1a2146" stroke-width="3" stroke-linecap="round">
+                            <path d="M264 85 L278 100"/>
+                            <path d="M257 86 L268 102"/>
+                            <path d="M241 84 L226 101"/>
+                            <path d="M247 85 L234 103"/>
+                        </g>
+                    </g>
+                </defs>
+
+                <use href="#deer" transform="translate(-118,-6) scale(.94)"/>
+                <use href="#deer"/>
+
+                <!-- rédeas -->
+                <path d="M168 66 C 200 60, 220 68, 238 74" stroke="#1a2146" stroke-width="1.6" opacity=".8"/>
+
+                <!-- trenó -->
+                <path d="M62 72 C 60 90, 72 98, 88 98 L138 98 C 150 98, 155 90, 159 78 L163 64 L152 62 L146 78 L90 78 L86 62 L76 64 L78 78 C 70 78, 66 76, 62 72 Z" fill="#1a2146"/>
+                <path d="M60 100 C 60 110, 72 114, 86 114 L152 114" stroke="#1a2146" stroke-width="3.4" stroke-linecap="round"/>
+                <path d="M98 98 L98 113" stroke="#1a2146" stroke-width="2.4"/>
+                <path d="M118 78 l4 -12 12 0 0 12 z" fill="#1a2146"/>
+                <!-- saco de presentes -->
+                <path d="M132 90 q 2 -12 14 -12 q 12 0 13 12 z" fill="#1a2146"/>
+                <circle cx="140" cy="86" r="1.6" fill="#2b3560"/>
+            </svg>
+            </div>
+        </div>
+    </div>
+
+    <div class="landscape">
+        <!-- morros distantes -->
+        <svg viewBox="0 0 1440 460" preserveAspectRatio="xMidYMax slice">
+            <path d="M0 268 L110 206 L212 254 L330 186 L470 252 L610 196 L742 256 L880 200 L1012 258 L1142 204 L1272 254 L1362 218 L1440 256 V460 H0 Z" fill="#121a38"/>
+            <path d="M0 306 Q 240 268 480 310 T 960 306 T 1440 298 V460 H0 Z" fill="#0d1430"/>
+            <!-- neve -->
+            <path d="M0 354 Q 260 312 520 350 T 1040 344 T 1440 338 V460 H0 Z" fill="#e9edf9"/>
+            <path d="M0 398 Q 300 362 620 396 T 1160 390 T 1440 380 V460 H0 Z" fill="#d5dcee"/>
+            <!-- árvores -->
+            <g fill="#0e1531">
+                <path d="M104 352 l19 -64 19 64 z"/>
+                <path d="M132 362 l15 -50 15 50 z"/>
+                <path d="M74 366 l14 -46 14 46 z"/>
+                <path d="M150 372 l11 -34 11 34 z"/>
+                <path d="M300 348 l16 -54 16 54 z"/>
+                <path d="M324 360 l11 -38 11 38 z"/>
+                <path d="M1196 346 l18 -60 18 60 z"/>
+                <path d="M1224 358 l13 -44 13 44 z"/>
+                <path d="M1252 368 l10 -32 10 32 z"/>
+                <path d="M1282 360 l14 -46 14 46 z"/>
+                <path d="M1310 370 l10 -32 10 32 z"/>
+            </g>
+            <!-- montinhos de neve -->
+            <ellipse cx="200" cy="404" rx="120" ry="16" fill="#eef1fb" opacity=".55"/>
+            <ellipse cx="1240" cy="410" rx="150" ry="18" fill="#eef1fb" opacity=".5"/>
+        </svg>
+    </div>
+
+    <div class="santa">
+        <svg viewBox="0 0 120 148">
+            <ellipse cx="62" cy="140" rx="36" ry="6" fill="#0b1024" opacity=".18"/>
+            <!-- presentes -->
+            <rect x="86" y="108" width="30" height="30" rx="4" fill="#e63946"/>
+            <rect x="98" y="108" width="6" height="30" fill="#ffd166"/>
+            <rect x="86" y="120" width="30" height="6" fill="#ffd166"/>
+            <rect x="68" y="118" width="22" height="20" rx="3" fill="#ffd166"/>
+            <rect x="77" y="118" width="4" height="20" fill="#e63946"/>
+            <!-- pernas -->
+            <rect x="42" y="112" width="11" height="24" rx="5" fill="#1b2035"/>
+            <rect x="58" y="112" width="11" height="24" rx="5" fill="#1b2035"/>
+            <rect x="36" y="130" width="21" height="9" rx="4.5" fill="#11152a"/>
+            <rect x="56" y="130" width="21" height="9" rx="4.5" fill="#11152a"/>
+            <!-- corpo -->
+            <path d="M33 82 q0-18 18-18 h22 q18 0 18 18 v20 q0 11-11 11 H44 q-11 0-11-11 z" fill="#e63946"/>
+            <rect x="33" y="94" width="57" height="9" fill="#1b2035"/>
+            <rect x="56" y="92" width="11" height="13" rx="2.5" fill="#ffd166"/>
+            <path d="M36 82 q-13 5-11 20 q2 7 10 6" fill="#e63946"/>
+            <path d="M86 82 q13 5 11 20 q-2 7-10 6" fill="#e63946"/>
+            <path d="M27 104 q4 4 9 2 l0 6 q-6 2-9-2z" fill="#f4f6fb"/>
+            <path d="M95 104 q-4 4-9 2 l0 6 q6 2 9-2z" fill="#f4f6fb"/>
+            <!-- cabeça -->
+            <circle cx="61" cy="57" r="19" fill="#f3c9a6"/>
+            <path d="M42 55 q0 24 19 24 q19 0 19-24 q-6 11-19 11 q-13 0-19-11z" fill="#f4f6fb"/>
+            <circle cx="55" cy="54" r="1.8" fill="#1b2035"/>
+            <circle cx="67" cy="54" r="1.8" fill="#1b2035"/>
+            <circle cx="61" cy="61" r="2.8" fill="#e88f8f"/>
+            <!-- gorro -->
+            <path d="M42 45 q6-19 23-19 q17 0 19 17 l-4 2 q-7-9-17-9 q-10 0-15 11z" fill="#e63946"/>
+            <rect x="39" y="40" width="44" height="9" rx="4.5" fill="#f4f6fb"/>
+            <circle cx="85" cy="33" r="5.5" fill="#f4f6fb"/>
+        </svg>
+    </div>
+
+    <div class="snow" id="snow"></div>
+</div>
+
+<!-- ================= CONTEÚDO ================= -->
+<div class="page">
+
+    <header class="topbar">
+        <a class="brand" href="#inicio" aria-label="VORTEX Key System">
+            <span class="logo" aria-hidden="true">V</span>
+            <span class="brand-text">
+                <span class="brand-name">VORTEX</span>
+                <span class="brand-sub">Key System</span>
+            </span>
+        </a>
+
+        <div class="top-actions">
+            <a class="top-link"
+               href="https://jhxmods.lojacentral.app/"
+               target="_blank"
+               rel="noopener noreferrer">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+                Minha loja
+            </a>
+            <span class="online"><span class="dot"></span> Sistema online</span>
+        </div>
+    </header>
+
+    <div class="garland" id="garland" aria-hidden="true">
+        <svg viewBox="0 0 1000 58" preserveAspectRatio="none">
+            <path class="wire" d="M0 6 Q 500 74 1000 6"/>
+        </svg>
+    </div>
+
+    <main>
+
+        <section class="home" id="inicio">
+            <div class="home-inner">
+                <span class="eyebrow"><span class="tree-badge">🎄</span> Edição de Natal</span>
+
+                <h1>Sua key pronta,<br><em>na hora.</em></h1>
+
+                <p class="lede">
+                    Gere, copie e ative em segundos. Sua chave é liberada automaticamente
+                    após a confirmação e fica válida por 24 horas.
+                </p>
+
+                <div class="cta-row">
+                    <a class="btn discord"
+                       href="https://discord.gg/FEkBTeZ5j"
+                       target="_blank"
+                       rel="noopener noreferrer">
+                        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.317 4.369a19.79 19.79 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.249a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.036A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.056 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128c.126-.094.252-.192.372-.291a.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.009c.12.099.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.418 2.157-2.418 1.21 0 2.176 1.096 2.157 2.418 0 1.334-.956 2.419-2.157 2.419zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.418 2.157-2.418 1.21 0 2.176 1.096 2.157 2.418 0 1.334-.946 2.419-2.157 2.419z"/></svg>
+                        Produtos VIP
+                    </a>
+                    <a class="btn store"
+                       href="https://jhxmods.lojacentral.app/"
+                       target="_blank"
+                       rel="noopener noreferrer">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+                        Loja oficial
+                    </a>
+                </div>
+
+                <p class="cta-note">Produtos VIP no Discord · compras na loja oficial</p>
+
+                <ul class="perks">
+                    <li>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+                        Entrega automática
+                    </li>
+                    <li>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                        Válida por 24h
+                    </li>
+                    <li>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67 0C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></svg>
+                        Ativação segura
+                    </li>
+                </ul>
+
+                <div class="holiday-line">
+                    <span class="tree" aria-hidden="true">🎅</span>
+                    <span>Faltam <strong id="christmasCountdown">calculando…</strong> para o Natal</span>
+                </div>
+
+                <a class="scroll-cue" href="#gerador">
+                    Desça para gerar sua key
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+                </a>
+            </div>
+        </section>
+
+        <section class="gen" id="gerador">
+
+            <div class="gen-head">
+                <span class="eyebrow"><span class="tree-badge">🔑</span> Gerador automático</span>
+                <h2>Sua key de acesso</h2>
+                <p class="gen-sub">
+                    Sua chave numérica é gerada na hora e liberada por 24 horas.
+                    Copie, cole no aplicativo e pronto.
+                </p>
+            </div>
+
+            <section class="panel" aria-label="Sua chave de acesso">
+
+            <div class="panel-title">
+                <span class="label">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6"/><path d="m15.5 7.5 3 3"/></svg>
+                    Chave de acesso
+                </span>
+                <span class="key-chip">24 horas</span>
+            </div>
+
+            <div class="key-value" id="key-display" aria-live="polite">······</div>
+            <div class="key-meta" id="validity-display" aria-live="polite">Verificando validade…</div>
+
+            <button class="btn-copy" id="btn-copy" type="button">
+                <span class="copy-idle">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                    Copiar key
+                </span>
+                <span class="copy-done">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+                    Key copiada!
+                </span>
+            </button>
+
+            <div class="divider">Canais oficiais</div>
+
+            <a class="channel vip"
+               href="https://discord.gg/FEkBTeZ5j"
+               target="_blank"
+               rel="noopener noreferrer">
+
+                <span class="badge discord">
+                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.317 4.369a19.79 19.79 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.249a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.036A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.056 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128c.126-.094.252-.192.372-.291a.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.009c.12.099.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.418 2.157-2.418 1.21 0 2.176 1.096 2.157 2.418 0 1.334-.956 2.419-2.157 2.419zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.418 2.157-2.418 1.21 0 2.176 1.096 2.157 2.418 0 1.334-.946 2.419-2.157 2.419z"/></svg>
+                </span>
+
+                <span class="txt">
+                    <span class="t">PRODUTOS VIP</span>
+                    <span class="s">Acessos e recursos exclusivos</span>
+                </span>
+
+                <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+            </a>
+
+            <a class="channel store"
+               href="https://jhxmods.lojacentral.app/"
+               target="_blank"
+               rel="noopener noreferrer">
+
+                <span class="badge store">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+                </span>
+
+                <span class="txt">
+                    <span class="t">LOJA OFICIAL</span>
+                    <span class="s">jhxmods.lojacentral.app</span>
+                </span>
+
+                <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+            </a>
+
+            <a class="channel"
+               href="https://whatsapp.com/channel/0029Vb8TG8d6rsQq4XOiIa3N"
+               target="_blank"
+               rel="noopener noreferrer">
+
+                <span class="badge whats">
+                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413Z"/></svg>
+                </span>
+
+                <span class="txt">
+                    <span class="t">CANAL DE ATUALIZAÇÕES</span>
+                    <span class="s">Novidades e avisos oficiais</span>
+                </span>
+
+                <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+            </a>
+
+            </section>
+        </section>
+    </main>
+
+    <footer class="foot">
+        <span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67 0C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></svg>
+            © <span id="year">2026</span> VORTEX · Acesso pessoal e intransferível
+        </span>
+    </footer>
+
+</div>
+
+<script>
+/* ---------------- helpers ---------------- */
+const $ = (id) => document.getElementById(id);
+const isDesktop = window.matchMedia("(pointer: fine)").matches;
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const TOKEN_KEY = "vtx_session_v58";
+const FIREBASE_URL = "https://vmteamnew-default-rtdb.firebaseio.com/";
+const VALIDITY_MS = 24 * 60 * 60 * 1000;
+
+$("year").textContent = new Date().getFullYear();
+
+/* ---------------- estrelas ---------------- */
+const stars = $("stars");
+const starCount = window.innerWidth < 700 ? 46 : 78;
+for (let i = 0; i < starCount; i++) {
+    const s = document.createElement("i");
+    const size = (1 + Math.random() * 1.9).toFixed(1);
+    s.style.left = (Math.random() * 100).toFixed(2) + "%";
+    s.style.top = (Math.random() * 100).toFixed(2) + "%";
+    s.style.width = size + "px";
+    s.style.height = size + "px";
+    s.style.animationDelay = (-Math.random() * 4).toFixed(2) + "s";
+    s.style.animationDuration = (3 + Math.random() * 4).toFixed(2) + "s";
+    stars.appendChild(s);
+}
+
+/* ---------------- guirlanda ---------------- */
+const garland = $("garland");
+if (garland) {
+    const colors = ["#ff4d6d", "#ffd166", "#4ade80", "#60a5fa", "#f4f6ff", "#f472b6"];
+    const count = window.innerWidth < 700 ? 14 : Math.min(26, Math.round(window.innerWidth / 58));
+    const maxY = 34; // px (acompanha a curva do SVG)
+
+    for (let i = 0; i <= count; i++) {
+        const t = i / count;
+        const bulb = document.createElement("span");
+        bulb.className = "bulb";
+        bulb.style.left = (t * 100).toFixed(3) + "%";
+        bulb.style.top = (8 + maxY * 4 * t * (1 - t)).toFixed(1) + "px";
+        bulb.style.background = colors[i % colors.length];
+        bulb.style.color = colors[i % colors.length];
+        bulb.style.animationDelay = (-(i * 0.23)).toFixed(2) + "s";
+        garland.appendChild(bulb);
+    }
+}
+
+/* ---------------- neve ---------------- */
+const snow = $("snow");
+const narrow = window.innerWidth < 600;
+const totalSnow = narrow ? 26 : 58;
+
+for (let i = 0; i < totalSnow; i++) {
+    const p = document.createElement("div");
+    const bokeh = Math.random() > .78;
+    p.className = "flake" + (Math.random() > .5 ? " alt" : "") + (bokeh ? " bokeh" : "");
+    const size = bokeh ? 3.6 + Math.random() * 3.4 : 1 + Math.random() * 2.4;
+    p.style.left = Math.random() * 100 + "%";
+    p.style.width = size + "px";
+    p.style.height = size + "px";
+    p.style.opacity = (.14 + Math.random() * .4).toFixed(2);
+    p.style.animationDuration = (bokeh ? 16 + Math.random() * 12 : 8 + Math.random() * 12) + "s";
+    p.style.animationDelay = (-Math.random() * 24) + "s";
+    snow.appendChild(p);
+}
+
+/* ---------------- parallax suave ---------------- */
+const moonWrap = $("moonWrap");
+const sleighWrap = $("sleighWrap");
+
+if (isDesktop && !reduceMotion) {
+    window.addEventListener("mousemove", (e) => {
+        const x = (e.clientX / window.innerWidth) - .5;
+        const y = (e.clientY / window.innerHeight) - .5;
+        moonWrap.style.transform = `translate(${(-x * 12).toFixed(1)}px, ${(-y * 9).toFixed(1)}px)`;
+        sleighWrap.style.transform = `translate(${(-x * 24).toFixed(1)}px, ${(-y * 14).toFixed(1)}px)`;
+    });
+}
+
+/* ---------------- natal ---------------- */
+function updateChristmasCountdown() {
+    const now = new Date();
+    const brazilNow = new Date(now.getTime() + (now.getTimezoneOffset() * 60000) - (3 * 3600000));
+
+    let year = brazilNow.getFullYear();
+    let christmas = new Date(year, 11, 25, 0, 0, 0);
+    if (brazilNow > christmas) christmas = new Date(year + 1, 11, 25, 0, 0, 0);
+
+    const diff = christmas - brazilNow;
+    const el = $("christmasCountdown");
+
+    if (diff <= 0) { el.textContent = "0 dias"; return; }
+
+    const d = Math.floor(diff / 86400000);
+    const h = Math.floor((diff % 86400000) / 3600000);
+    const m = Math.floor((diff % 3600000) / 60000);
+    const s = Math.floor((diff % 60000) / 1000);
+    el.textContent = `${d}d ${String(h).padStart(2, "0")}h ${String(m).padStart(2, "0")}m ${String(s).padStart(2, "0")}s`;
+}
+
+setInterval(updateChristmasCountdown, 1000);
+updateChristmasCountdown();
+
+/* ---------------- som ---------------- */
+let audioCtx = null;
+
+function sound(type) {
+    try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+
+        const now = audioCtx.currentTime;
+
+        function tone(freq, endFreq, start, duration, volume) {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(freq, now + start);
+            osc.frequency.exponentialRampToValueAtTime(endFreq, now + start + duration);
+
+            gain.gain.setValueAtTime(.0001, now + start);
+            gain.gain.exponentialRampToValueAtTime(volume, now + start + .012);
+            gain.gain.exponentialRampToValueAtTime(.0001, now + start + duration);
+
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now + start);
+            osc.stop(now + start + duration + .02);
+        }
+
+        if (type === "click") tone(520, 850, 0, .09, .04);
+        if (type === "success") {
+            tone(520, 850, 0, .12, .055);
+            tone(780, 1150, .09, .18, .04);
+        }
+    } catch (e) { /* áudio opcional */ }
+}
+
+/* ---------------- key ---------------- */
+
+/* Gera uma key numérica de 6 dígitos, por exemplo: 938477 */
+function generateKey() {
+    const buffer = new Uint32Array(1);
+    crypto.getRandomValues(buffer);
+    return String(100000 + (buffer[0] % 900000));
+}
+
+function generateUID() {
+    return "UID_" + crypto.randomUUID().replace(/-/g, "").slice(0, 12);
+}
+
+let activeTimer = null;
+
+function startCountdown(expireTime) {
+    if (activeTimer) clearInterval(activeTimer);
+    const meta = $("validity-display");
+
+    const tick = () => {
+        const distance = expireTime - Date.now();
+
+        if (distance <= 0) {
+            clearInterval(activeTimer);
+            activeTimer = null;
+            localStorage.removeItem(TOKEN_KEY);
+            meta.innerHTML = '<span class="warn">Key expirada</span><button class="renew" id="renew-key" type="button">Gerar nova</button>';
+            meta.querySelector("#renew-key")?.addEventListener("click", renewKey);
+            return;
+        }
+
+        const h = Math.floor(distance / 3600000);
+        const m = Math.floor((distance % 3600000) / 60000);
+        const s = Math.floor((distance % 60000) / 1000);
+        meta.innerHTML = `Válida por <b>24h</b><span class="sep">·</span>Expira em <b>${h}h ${m}m ${s}s</b>`;
+    };
+
+    tick();
+    activeTimer = setInterval(tick, 1000);
+}
+
+function showError(message) {
+    $("key-display").textContent = "------";
+    const meta = $("validity-display");
+    meta.innerHTML = `<span class="warn">${message}</span><button class="renew" id="retry-key" type="button">Tentar novamente</button>`;
+    meta.querySelector("#retry-key")?.addEventListener("click", renewKey);
+}
+
+async function renewKey() {
+    localStorage.removeItem(TOKEN_KEY);
+    $("key-display").textContent = "······";
+    $("validity-display").textContent = "Gerando nova key…";
+    await initKeySystem();
+}
+
+async function initKeySystem() {
+    const keyEl = $("key-display");
+
+    try {
+        const now = Date.now();
+
+        let sessionData = null;
+        try { sessionData = JSON.parse(localStorage.getItem(TOKEN_KEY) || "null"); } catch (e) { /* ignora */ }
+
+        if (sessionData && sessionData.expireTime > now && sessionData.key) {
+            keyEl.textContent = sessionData.key;
+            startCountdown(sessionData.expireTime);
+            return;
+        }
+
+        let ipSafe = "LOCAL_USER";
+        try {
+            const ipRes = await fetch("https://api.ipify.org?format=json");
+            const ipData = await ipRes.json();
+            if (ipData && ipData.ip) ipSafe = ipData.ip.replace(/[.#$[\]]/g, "_");
+        } catch (e) { /* sem IP, segue com local */ }
+
+        try {
+            const checkRes = await fetch(`${FIREBASE_URL}/visitas/ips/${ipSafe}.json`);
+            if (checkRes.ok) {
+                const checkData = await checkRes.json();
+                if (checkData && checkData.key && checkData.expireTime > now) {
+                    keyEl.textContent = checkData.key;
+                    startCountdown(checkData.expireTime);
+                    localStorage.setItem(TOKEN_KEY, JSON.stringify({
+                        key: checkData.key,
+                        expireTime: checkData.expireTime
+                    }));
+                    return;
+                }
+            }
+        } catch (e) { /* segue para gerar */ }
+
+        const newKey = generateKey();
+        const uid = generateUID();
+        const expireTime = now + VALIDITY_MS;
+
+        const userRes = await fetch(`${FIREBASE_URL}/usuariosT/${uid}.json`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                key: newKey,
+                status: "ativada",
+                uid: uid,
+                criador: "AUTO_GENERATOR"
+            })
+        });
+        if (!userRes.ok) throw new Error("users");
+
+        const ipRes2 = await fetch(`${FIREBASE_URL}/visitas/ips/${ipSafe}.json`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ key: newKey, expireTime })
+        });
+        if (!ipRes2.ok) throw new Error("ips");
+
+        localStorage.setItem(TOKEN_KEY, JSON.stringify({ key: newKey, expireTime }));
+        keyEl.textContent = newKey;
+        startCountdown(expireTime);
+    } catch (e) {
+        showError("Não foi possível conectar.");
+    }
+}
+
+/* ---------------- copiar ---------------- */
+async function copyKey() {
+    const key = $("key-display").textContent.trim();
+    if (!key || key === "------" || key === "······" || key === "GERANDO...") return;
+
+    sound("click");
+
+    try {
+        await navigator.clipboard.writeText(key);
+    } catch (e) {
+        const area = document.createElement("textarea");
+        area.value = key;
+        area.setAttribute("readonly", "");
+        area.style.position = "fixed";
+        area.style.opacity = "0";
+        document.body.appendChild(area);
+        area.select();
+        document.execCommand("copy");
+        area.remove();
+    }
+
+    showSuccess();
+}
+
+let successTimer = null;
+
+function showSuccess() {
+    const button = $("btn-copy");
+    button.classList.add("success");
+    sound("success");
+
+    clearTimeout(successTimer);
+    successTimer = setTimeout(() => button.classList.remove("success"), 2200);
+}
+
+/* ---------------- eventos ---------------- */
+$("btn-copy").addEventListener("click", copyKey);
+
+document.querySelectorAll("button, a").forEach((el) => {
+    el.addEventListener("click", () => {
+        if (el.id !== "btn-copy") sound("click");
+    });
+});
+
+initKeySystem();
+</script>
+
+</body>
+</html>
