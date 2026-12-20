@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1a14">
+<title>VORTEX | Painel Revendedor 🎄</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Mountains+of+Christmas:wght@700&family=JetBrains+Mono:wght@700&display=swap" rel="stylesheet">
+
+<style>
+:root{
+--bg:#07140f;
+--bg2:#0d1f17;
+--surface:rgba(18,34,27,.82);
+--surface2:rgba(255,255,255,.045);
+--glass:rgba(14,28,22,.78);
+--border:rgba(255,255,255,.1);
+--border-strong:rgba(255,255,255,.18);
+--text:#fbf7ee;
+--sub:#d3cfc2;
+--dim:#8fa296;
+--red:#e63946;
+--red-dark:#a4161a;
+--green:#2fbf71;
+--green-dark:#14803f;
+--gold:#ffd166;
+--gold-dark:#e0a526;
+--success:#3ddc84;
+--danger:#ff6b6b;
+--shadow:0 22px 60px rgba(0,0,0,.42);
+}
+
+[data-theme="light"]{
+--bg:#f7f1e6;
+--bg2:#efe6d5;
+--surface:rgba(255,255,255,.9);
+--surface2:rgba(30,60,40,.05);
+--glass:rgba(255,255,255,.88);
+--border:rgba(30,50,40,.12);
+--border-strong:rgba(30,50,40,.22);
+--text:#1b2b22;
+--sub:#3e5448;
+--dim:#74857b;
+--red:#c8202f;
+--red-dark:#8f1420;
+--green:#1f9d57;
+--green-dark:#0f6b38;
+--gold:#d89b12;
+--gold-dark:#a87606;
+--success:#1a8f4d;
+--danger:#cc2f3b;
+--shadow:0 20px 50px rgba(60,40,20,.16);
+}
+
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Plus Jakarta Sans',sans-serif}
+svg{width:1em;height:1em;flex-shrink:0}
+
+body{
+min-height:100vh;
+padding:64px 16px 60px;
+overflow-x:hidden;
+color:var(--text);
+background:
+radial-gradient(ellipse at 15% 0%,rgba(230,57,70,.18),transparent 40%),
+radial-gradient(ellipse at 90% 10%,rgba(47,191,113,.16),transparent 42%),
+radial-gradient(ellipse at 50% 100%,rgba(255,209,102,.08),transparent 45%),
+linear-gradient(180deg,var(--bg),var(--bg2));
+background-attachment:fixed;
+}
+
+#snowCanvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+
+/* ---------- LUZES DE NATAL ---------- */
+.lights{
+position:fixed;top:0;left:0;right:0;height:46px;z-index:60;pointer-events:none;
+display:flex;justify-content:space-between;padding:0 6px;overflow:hidden;
+}
+.lights::before{
+content:"";position:absolute;top:8px;left:-2%;width:104%;height:22px;
+border-bottom:2px solid rgba(20,20,20,.7);border-radius:0 0 50% 50%/0 0 100% 100%;
+}
+.bulb{
+position:relative;top:12px;width:11px;height:19px;border-radius:50% 50% 50% 50%/40% 40% 60% 60%;
+background:var(--c);box-shadow:0 0 12px 3px var(--c);
+animation:twinkle 2.4s ease-in-out infinite;animation-delay:var(--d);
+}
+.bulb::before{content:"";position:absolute;top:-5px;left:3px;width:5px;height:6px;background:#2b2b2b;border-radius:2px}
+.bulb:nth-child(even){top:20px}
+@keyframes twinkle{0%,100%{opacity:1;filter:brightness(1.15)}50%{opacity:.35;filter:brightness(.7)}}
+
+.container{width:100%;max-width:940px;margin:auto;position:relative;z-index:5}
+
+/* ---------- CARDS ---------- */
+.card{
+position:relative;
+background:var(--glass);
+backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+border:1px solid var(--border);
+border-radius:24px;
+padding:26px;margin-bottom:20px;
+box-shadow:var(--shadow);
+overflow:hidden;
+}
+.card::before{
+content:"";position:absolute;top:0;left:0;right:0;height:4px;
+background:repeating-linear-gradient(135deg,var(--red) 0 12px,#fff 12px 24px);
+opacity:.85;
+}
+.card.green::before{background:repeating-linear-gradient(135deg,var(--green) 0 12px,var(--gold) 12px 24px)}
+
+h2{display:flex;align-items:center;gap:11px;font-size:17px;font-weight:800;margin-bottom:20px}
+h2 .ico{
+width:34px;height:34px;display:flex;align-items:center;justify-content:center;border-radius:11px;font-size:17px;
+background:linear-gradient(135deg,rgba(230,57,70,.25),rgba(255,209,102,.18));border:1px solid var(--border-strong);
+}
+
+/* ---------- LOGIN ---------- */
+.login-brand{text-align:center;margin:10px auto 26px}
+.logo-wrap{position:relative;width:112px;height:112px;margin:0 auto 18px}
+.login-logo{
+width:100%;height:100%;object-fit:cover;border-radius:28px;
+border:2px solid var(--gold);box-shadow:0 0 0 5px rgba(255,209,102,.12),0 0 40px rgba(230,57,70,.35);
+}
+.hat{position:absolute;top:-26px;left:-14px;font-size:46px;transform:rotate(-18deg);filter:drop-shadow(0 4px 6px rgba(0,0,0,.4))}
+.brand-title{
+font-family:'Mountains of Christmas','Plus Jakarta Sans',cursive;
+font-size:46px;font-weight:700;letter-spacing:3px;
+background:linear-gradient(180deg,#fff,var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent;
+}
+[data-theme="light"] .brand-title{background:linear-gradient(180deg,var(--red),var(--red-dark));-webkit-background-clip:text;background-clip:text}
+.brand-subtitle{margin-top:6px;font-size:11px;letter-spacing:3px;color:var(--dim);font-weight:700}
+.greet{margin-top:12px;font-size:13px;color:var(--gold);font-weight:700}
+
+.login-card{max-width:520px;margin:auto}
+.field-label{display:block;font-size:11px;font-weight:800;letter-spacing:1.1px;color:var(--dim);margin-bottom:9px}
+
+input,select{
+width:100%;min-height:52px;padding:14px 16px;margin-bottom:16px;
+background:var(--surface2);color:var(--text);
+border:1px solid var(--border);border-radius:15px;outline:none;font-size:14px;transition:.2s;
+}
+input::placeholder{color:var(--dim)}
+input:focus,select:focus{border-color:var(--gold);box-shadow:0 0 0 4px rgba(255,209,102,.14);background:rgba(255,255,255,.07)}
+select option{background:var(--bg2);color:var(--text)}
+
+.btn{
+position:relative;display:inline-flex;align-items:center;justify-content:center;gap:9px;
+width:100%;min-height:52px;padding:14px 22px;
+border:1px solid rgba(255,255,255,.25);border-radius:50px;
+background:linear-gradient(180deg,var(--red),var(--red-dark));color:#fff;
+font-size:13px;font-weight:800;letter-spacing:.6px;cursor:pointer;text-decoration:none;
+box-shadow:0 10px 26px rgba(230,57,70,.35),inset 0 1px 0 rgba(255,255,255,.28);transition:.2s;
+}
+.btn:hover{transform:translateY(-2px);filter:brightness(1.1);box-shadow:0 14px 32px rgba(230,57,70,.45),inset 0 1px 0 rgba(255,255,255,.28)}
+.btn:active{transform:scale(.98)}
+.btn:disabled{opacity:.55;cursor:not-allowed;transform:none;pointer-events:none}
+.btn-green{background:linear-gradient(180deg,var(--green),var(--green-dark));box-shadow:0 10px 26px rgba(47,191,113,.3),inset 0 1px 0 rgba(255,255,255,.28)}
+.btn-gold{background:linear-gradient(180deg,var(--gold),var(--gold-dark));color:#3a2600;border-color:rgba(255,255,255,.4);box-shadow:0 10px 26px rgba(255,209,102,.3),inset 0 1px 0 rgba(255,255,255,.5)}
+.btn-ghost{background:var(--surface2);color:var(--text);box-shadow:none;border-color:var(--border-strong)}
+.btn-ghost:hover{box-shadow:none;border-color:var(--gold)}
+
+.theme-toggle{
+width:42px;height:42px;border-radius:50%;cursor:pointer;font-size:17px;color:var(--text);
+background:var(--surface2);border:1px solid var(--border-strong);transition:.2s;
+}
+.theme-toggle:hover{border-color:var(--gold);transform:rotate(15deg)}
+
+#message{display:none;padding:13px 15px;margin-bottom:16px;border-radius:13px;font-size:12.5px;font-weight:600;
+background:rgba(230,57,70,.12);border:1px solid rgba(230,57,70,.35);color:var(--danger)}
+
+/* ---------- HEADER ---------- */
+.header-card{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:18px}
+.header-left{display:flex;align-items:center;gap:14px}
+.logo-img{width:54px;height:54px;border-radius:17px;object-fit:cover;border:2px solid var(--gold);box-shadow:0 0 22px rgba(255,209,102,.25)}
+h1{font-size:18px;font-weight:800;letter-spacing:.5px}
+h1 span{color:var(--gold)}
+.user-line{margin-top:5px;font-size:12px;color:var(--dim)}
+.user-line strong{color:var(--text)}
+.header-right{display:flex;align-items:center;gap:12px}
+.balance{
+text-align:right;padding:9px 16px;border-radius:15px;
+background:linear-gradient(135deg,rgba(255,209,102,.16),rgba(255,209,102,.04));border:1px solid rgba(255,209,102,.35);
+}
+.balance small{display:block;font-size:9.5px;font-weight:800;letter-spacing:1.2px;color:var(--gold)}
+.balance strong{display:block;margin-top:3px;font-size:22px;font-weight:800;font-family:'JetBrains Mono',monospace}
+.logout-btn{width:auto;min-height:42px;padding:10px 18px;background:transparent;border:1px solid rgba(255,107,107,.5);color:var(--danger);box-shadow:none}
+.logout-btn:hover{background:var(--danger);color:#fff;box-shadow:none}
+
+/* ---------- TABS ---------- */
+.tab-nav{display:flex;gap:6px;padding:6px;margin-bottom:20px;background:var(--glass);backdrop-filter:blur(14px);border:1px solid var(--border);border-radius:18px}
+.tab-btn{
+flex:1;display:flex;align-items:center;justify-content:center;gap:7px;padding:13px 8px;border:0;border-radius:13px;
+background:transparent;color:var(--dim);font-size:11.5px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;cursor:pointer;transition:.2s;
+}
+.tab-btn:hover{color:var(--text)}
+.tab-btn.active{background:linear-gradient(180deg,var(--red),var(--red-dark));color:#fff;box-shadow:0 8px 20px rgba(230,57,70,.32)}
+.tab-content{display:none}
+.tab-content.active{display:block;animation:rise .35s ease}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+
+/* ---------- SELECT COM CUSTO ---------- */
+.price-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:18px}
+.price-opt{
+position:relative;padding:14px 8px;text-align:center;cursor:pointer;
+background:var(--surface2);border:1px solid var(--border);border-radius:16px;transition:.2s;
+}
+.price-opt:hover{border-color:var(--gold);transform:translateY(-2px)}
+.price-opt.sel{border-color:var(--gold);background:linear-gradient(180deg,rgba(255,209,102,.18),rgba(255,209,102,.04));box-shadow:0 0 0 3px rgba(255,209,102,.13)}
+.price-opt .d{font-size:20px;font-weight:800;font-family:'JetBrains Mono',monospace}
+.price-opt .u{font-size:9.5px;font-weight:800;letter-spacing:.9px;color:var(--dim);margin-top:2px}
+.price-opt .c{margin-top:9px;font-size:11px;font-weight:800;color:var(--gold)}
+.price-opt .tag{position:absolute;top:-8px;left:50%;transform:translateX(-50%);padding:2px 8px;border-radius:20px;font-size:8.5px;font-weight:800;background:var(--green);color:#fff;white-space:nowrap}
+#selectDias{display:none}
+
+/* ---------- STATS ---------- */
+.stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.stat{padding:18px;background:var(--surface2);border:1px solid var(--border);border-radius:18px}
+.stat small{display:block;font-size:10px;font-weight:800;letter-spacing:1px;color:var(--dim);text-transform:uppercase}
+.stat strong{display:block;margin-top:9px;font-size:27px;font-weight:800;font-family:'JetBrains Mono',monospace}
+.stat.s1 strong{color:var(--gold)}.stat.s2 strong{color:var(--red)}.stat.s3 strong{color:var(--success)}
+.barra-progresso{height:8px;margin-top:12px;border-radius:20px;overflow:hidden;background:rgba(255,255,255,.08)}
+.barra-fill{height:100%;width:0;border-radius:20px;background:repeating-linear-gradient(135deg,var(--red) 0 8px,#fff 8px 16px);transition:width .6s}
+
+/* ---------- TABELA ---------- */
+.table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:16px;background:var(--surface2)}
+table{width:100%;min-width:600px;border-collapse:collapse;font-size:12.5px;text-align:left}
+th,td{padding:14px 13px;border-bottom:1px solid var(--border);color:var(--sub);white-space:nowrap}
+th{font-size:10px;color:var(--dim);text-transform:uppercase;letter-spacing:1px;background:rgba(255,255,255,.03)}
+tbody tr:hover{background:rgba(255,209,102,.06)}
+tbody tr:last-child td{border-bottom:0}
+.empty{text-align:center;padding:36px 14px!important;color:var(--dim)}
+.keycell{display:flex;align-items:center;gap:9px}
+.mono{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:12.5px;color:var(--text)}
+.copy-btn{width:28px;height:28px;border-radius:8px;border:1px solid var(--border);background:var(--surface2);color:var(--dim);cursor:pointer;transition:.2s}
+.copy-btn:hover{background:var(--gold);color:#3a2600;border-color:var(--gold)}
+
+.badge{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:20px;font-size:10px;font-weight:800;letter-spacing:.5px;text-transform:uppercase}
+.badge::before{content:"";width:5px;height:5px;border-radius:50%;background:currentColor}
+.badge.ativa{background:rgba(61,220,132,.13);color:var(--success)}
+.badge.desativada{background:rgba(255,107,107,.13);color:var(--danger)}
+.badge.punida{background:rgba(255,209,102,.14);color:var(--gold)}
+
+.action-btn{padding:8px 12px;margin:2px;border:1px solid var(--border);border-radius:10px;background:var(--surface2);color:var(--sub);font-size:10.5px;font-weight:700;cursor:pointer;transition:.2s}
+.action-btn:hover{background:var(--green);border-color:var(--green);color:#fff;transform:translateY(-1px)}
+.action-btn.danger{color:var(--danger)}
+.action-btn.danger:hover{background:var(--danger);border-color:var(--danger);color:#fff}
+
+.notice{font-size:13px;color:var(--sub);line-height:2}
+.notice li{list-style:none;padding-left:26px;position:relative}
+.notice li::before{content:"🎁";position:absolute;left:0;font-size:13px}
+
+/* ---------- MODAL / TOAST ---------- */
+.overlay{position:fixed;inset:0;z-index:200;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(2,8,5,.7);backdrop-filter:blur(7px)}
+.overlay.show{display:flex;animation:fade .18s}
+@keyframes fade{from{opacity:0}}
+.modal{width:100%;max-width:420px;padding:28px;background:var(--bg2);border:1px solid var(--border-strong);border-radius:24px;box-shadow:var(--shadow);animation:pop .22s;position:relative;overflow:hidden}
+.modal::before{content:"";position:absolute;top:0;left:0;right:0;height:4px;background:repeating-linear-gradient(135deg,var(--red) 0 12px,#fff 12px 24px)}
+@keyframes pop{from{transform:translateY(14px) scale(.97);opacity:0}}
+.modal h3{font-size:17px;font-weight:800}
+.modal .desc{margin-top:7px;font-size:12.5px;color:var(--dim);line-height:1.5}
+.modal .fields{margin-top:18px}
+.modal .btns{display:flex;gap:10px;margin-top:8px}
+.modal .btns .btn{min-height:46px}
+
+#toasts{position:fixed;right:18px;bottom:18px;z-index:300;display:grid;gap:10px}
+.toast{display:flex;align-items:center;gap:11px;min-width:250px;max-width:360px;padding:14px 17px;background:var(--bg2);border:1px solid var(--border-strong);border-left:4px solid var(--gold);border-radius:14px;box-shadow:var(--shadow);font-size:12.5px;font-weight:600;animation:slide .28s}
+.toast.success{border-left-color:var(--success)}.toast.error{border-left-color:var(--danger)}
+.toast.leave{opacity:0;transform:translateX(30px);transition:.3s}
+@keyframes slide{from{transform:translateX(40px);opacity:0}}
+
+.footer-note{margin-top:8px;text-align:center;font-size:11px;color:var(--dim);letter-spacing:1px}
+
+::-webkit-scrollbar{width:7px;height:7px}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,.2);border-radius:20px}
+::-webkit-scrollbar-thumb:hover{background:var(--gold)}
+
+@media(max-width:700px){
+body{padding:58px 11px 40px}
+.card{padding:21px 16px;border-radius:21px}
+.brand-title{font-size:38px}
+.header-card{align-items:flex-start}
+.header-right{width:100%;justify-content:space-between}
+.price-grid{grid-template-columns:repeat(3,1fr)}
+.stats-grid{grid-template-columns:1fr}
+.tab-btn{font-size:9.5px;padding:12px 3px}
+.tab-btn .t{display:none}
+.tab-btn .t.keep{display:inline}
+#toasts{left:10px;right:10px}.toast{max-width:none}
+}
+@media(max-width:420px){.balance strong{font-size:18px}.logo-img{width:46px;height:46px}}
+</style>
+</head>
+<body>
+
+<canvas id="snowCanvas"></canvas>
+<div class="lights" id="lights"></div>
+
+<!-- LOGIN -->
+<div class="container" id="loginBox">
+
+<div class="login-brand">
+<div style="display:flex;justify-content:flex-end;max-width:520px;margin:0 auto 8px">
+<button class="theme-toggle" onclick="toggleTheme()" id="themeIconLogin" title="Tema">☀️</button>
+</div>
+
+<div class="logo-wrap">
+<span class="hat">🎅</span>
+<img class="login-logo" src="https://i.pinimg.com/736x/6e/c6/08/6ec6082652cf3caeb3cdc52c5d3ab553.jpg" alt="Vortex">
+</div>
+
+<div class="brand-title">VORTEX</div>
+<div class="brand-subtitle">AUTENTICAÇÃO · SISTEMA ONLINE</div>
+<div class="greet">🎄 Boas Festas, revendedor! 🎁</div>
+</div>
+
+<div class="card login-card green">
+<div class="field-label">ACESSO DO REVENDEDOR</div>
+<div id="message"></div>
+
+<input id="loginUser" type="text" placeholder="👤  Usuário" autocomplete="username">
+<input id="loginPass" type="password" placeholder="🔒  Senha" autocomplete="current-password">
+
+<button class="btn" id="loginButton" onclick="playClick(); fazerLogin()">🎅 ENTRAR NO PAINEL</button>
+</div>
+</div>
+
+<!-- PAINEL -->
+<div class="container" id="painelBox" style="display:none">
+
+<div class="card header-card">
+<div class="header-left">
+<img class="logo-img" src="https://i.pinimg.com/736x/6e/c6/08/6ec6082652cf3caeb3cdc52c5d3ab553.jpg" alt="Vortex">
+<div>
+<h1>VORTEX <span>REVENDEDOR</span> 🎄</h1>
+<p class="user-line">Conta: <strong id="lblUser"></strong></p>
+</div>
+</div>
+
+<div class="header-right">
+<div class="balance"><small>SALDO DE CRÉDITOS</small><strong id="lblCreditos">0</strong></div>
+<button class="theme-toggle" onclick="toggleTheme()" id="themeIconPainel" title="Tema">☀️</button>
+<button class="btn logout-btn" onclick="playClick(); logout()">SAIR</button>
+</div>
+</div>
+
+<div class="tab-nav">
+<button class="tab-btn active" data-tab="revendedor">🎁 <span class="t keep">Gerar</span></button>
+<button class="tab-btn" data-tab="clientes">📋 <span class="t keep">Clientes</span></button>
+<button class="tab-btn" data-tab="sistema">⚙️ <span class="t keep">Sistema</span></button>
+</div>
+
+<!-- GERAR -->
+<div id="tab-revendedor" class="tab-content active">
+
+<div class="card">
+<h2><span class="ico">🔑</span> Gerar nova chave</h2>
+
+<label class="field-label">NOME PERSONALIZADO (OPCIONAL)</label>
+<input type="text" id="genKeyCustom" placeholder="Digite o nome da key" maxlength="40">
+
+<label class="field-label">ESCOLHA A VALIDADE</label>
+<div class="price-grid" id="priceGrid"></div>
+<select id="selectDias"></select>
+
+<button class="btn btn-green" id="generateButton" onclick="playClick(); gerarKeyRevendedor()">
+🎁 GERAR CHAVE · <span id="lblCusto">15 créditos</span>
+</button>
+</div>
+
+<div class="card green">
+<h2><span class="ico">📊</span> Estatísticas</h2>
+
+<div class="stats-grid">
+<div class="stat s1"><small>Keys geradas</small><strong id="statKeysGeradas">0</strong></div>
+<div class="stat s3"><small>Keys ativas</small><strong id="statKeysAtivas">0</strong></div>
+<div class="stat s2"><small>Créditos gastos</small><strong id="statGastoTotal">0</strong></div>
+</div>
+
+<div class="barra-progresso"><div class="barra-fill" id="barraGasto"></div></div>
+</div>
+</div>
+
+<!-- CLIENTES -->
+<div id="tab-clientes" class="tab-content">
+<div class="card">
+<h2><span class="ico">📋</span> Minhas keys</h2>
+
+<div class="table-wrap">
+<table>
+<thead><tr><th>Key</th><th>Validade</th><th>Status</th><th>Ações</th></tr></thead>
+<tbody id="tabelaRevKeys"><tr><td colspan="4" class="empty">Carregando...</td></tr></tbody>
+</table>
+</div>
+</div>
+</div>
+
+<!-- SISTEMA -->
+<div id="tab-sistema" class="tab-content">
+
+<div class="card">
+<h2><span class="ico">⚙️</span> Informações do sistema</h2>
+<ul class="notice">
+<li>Suas chaves ficam vinculadas ao seu usuário.</li>
+<li>Você pode editar o nome e a validade das suas keys.</li>
+<li>Você pode resetar o HWID de uma chave.</li>
+<li>Você pode excluir as chaves que gerou.</li>
+<li>A geração de novas keys desconta créditos do seu saldo.</li>
+</ul>
+</div>
+
+<div class="card green">
+<h2><span class="ico">🛒</span> Adquirir créditos</h2>
+<p class="notice" style="line-height:1.7">Acesse a loja para comprar novos créditos e solicitar a adição ao seu saldo.</p>
+<a href="index.html" class="btn btn-gold" style="margin-top:16px">🎅 ACESSAR VORTEX STORE</a>
+</div>
+</div>
+
+<p class="footer-note">🎄 FELIZ NATAL E PRÓSPERO ANO NOVO 🎄</p>
+</div>
+
+<!-- MODAL -->
+<div class="overlay" id="overlay">
+<form class="modal" id="modalForm">
+<h3 id="mTitle"></h3>
+<p class="desc" id="mDesc"></p>
+<div class="fields" id="mFields"></div>
+<div class="btns">
+<button type="button" class="btn btn-ghost" id="mCancel">Cancelar</button>
+<button type="submit" class="btn" id="mOk">Confirmar</button>
+</div>
+</form>
+</div>
+
+<div id="toasts"></div>
+
+<audio id="clickSound" src="https://assets.mixkit.co/active_storage/sfx/2568/2568-preview.mp3" preload="auto"></audio>
+
+<script>
+const FIREBASE_URL="https://vmteamnew-default-rtdb.firebaseio.com";
+
+let revAtual=null;
+let revFirebaseId=null;
+let carregando=false;
+let KEYS=[];
+
+const custosDias={"1":1,"5":3,"7":5,"15":9,"30":15};
+const OPCOES=[
+{d:"1",tag:""},
+{d:"5",tag:""},
+{d:"7",tag:""},
+{d:"15",tag:""},
+{d:"30",tag:"MELHOR"}
+];
+
+/* ================= UTIL ================= */
+
+function playClick(){
+const s=document.getElementById("clickSound");
+if(s){s.currentTime=0;s.play().catch(()=>{});}
+}
+
+function escapeHTML(v){
+return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+}
+
+function toast(msg,type="success"){
+const el=document.createElement("div");
+el.className="toast "+type;
+el.innerHTML=`<span>${type==="success"?"🎄":type==="error"?"⚠️":"🎁"}</span><span>${escapeHTML(msg)}</span>`;
+document.getElementById("toasts").appendChild(el);
+setTimeout(()=>{el.classList.add("leave");setTimeout(()=>el.remove(),320);},3600);
+}
+
+function mostrarMensagem(t){const el=document.getElementById("message");el.textContent=t;el.style.display="block";}
+function esconderMensagem(){const el=document.getElementById("message");el.style.display="none";el.textContent="";}
+
+async function firebase(path,options={}){
+const response=await fetch(`${FIREBASE_URL}/${path}.json`,{
+...options,
+headers:{"Content-Type":"application/json",...(options.headers||{})}
+});
+if(!response.ok){
+const e=new Error("Falha ao comunicar com o Firebase.");
+e.status=response.status;
+throw e;
+}
+return response.json();
+}
+
+function erroAmigavel(e){
+if(e&&(e.status===401||e.status===403))return "Permissão negada pelo Firebase. Ajuste as regras do banco.";
+return "Falha na conexão com o servidor.";
+}
+
+function getSession(){
+try{return JSON.parse(localStorage.getItem("vtx_rev")||"null");}catch(e){return null;}
+}
+
+/* ================= MODAL ================= */
+
+function openModal({title,desc="",fields=[],confirmText="Confirmar",danger=false}){
+return new Promise(resolve=>{
+const ov=document.getElementById("overlay");
+const form=document.getElementById("modalForm");
+document.getElementById("mTitle").textContent=title;
+const d=document.getElementById("mDesc");
+d.textContent=desc;d.style.display=desc?"block":"none";
+
+document.getElementById("mFields").innerHTML=fields.map(f=>`
+<label class="field-label">${escapeHTML(f.label)}</label>
+<input id="mf_${f.id}" type="${f.type||"text"}" value="${escapeHTML(f.value??"")}" placeholder="${escapeHTML(f.placeholder||"")}" autocomplete="off">`).join("");
+
+const ok=document.getElementById("mOk");
+ok.textContent=confirmText;
+ok.className="btn"+(danger?"":" btn-green");
+
+const close=val=>{
+ov.classList.remove("show");
+form.onsubmit=null;
+document.getElementById("mCancel").onclick=null;
+ov.onclick=null;
+document.removeEventListener("keydown",onKey);
+resolve(val);
+};
+const onKey=e=>{if(e.key==="Escape")close(null);};
+
+form.onsubmit=e=>{
+e.preventDefault();
+const out={};
+fields.forEach(f=>out[f.id]=document.getElementById("mf_"+f.id).value.trim());
+close(out);
+};
+document.getElementById("mCancel").onclick=()=>close(null);
+ov.onclick=e=>{if(e.target===ov)close(null);};
+document.addEventListener("keydown",onKey);
+
+ov.classList.add("show");
+const first=document.getElementById("mf_"+(fields[0]&&fields[0].id));
+if(first)setTimeout(()=>first.focus(),50);
+});
+}
+
+const confirmar=(title,desc)=>openModal({title,desc,confirmText:"Sim, confirmar",danger:true}).then(r=>r!==null);
+
+/* ================= TEMA / TABS ================= */
+
+function aplicarIconeTema(t){
+const icon=t==="dark"?"☀️":"🌙";
+document.getElementById("themeIconLogin").textContent=icon;
+document.getElementById("themeIconPainel").textContent=icon;
+}
+
+function toggleTheme(){
+playClick();
+const html=document.documentElement;
+const next=html.getAttribute("data-theme")==="dark"?"light":"dark";
+html.setAttribute("data-theme",next);
+try{localStorage.setItem("vtx_theme",next);}catch(e){}
+aplicarIconeTema(next);
+}
+
+function carregarTema(){
+let saved="dark";
+try{saved=localStorage.getItem("vtx_theme")||"dark";}catch(e){}
+document.documentElement.setAttribute("data-theme",saved);
+aplicarIconeTema(saved);
+}
+
+document.querySelectorAll(".tab-btn").forEach(btn=>{
+btn.addEventListener("click",()=>{
+playClick();
+document.querySelectorAll(".tab-content").forEach(el=>el.classList.remove("active"));
+document.querySelectorAll(".tab-btn").forEach(el=>el.classList.remove("active"));
+document.getElementById("tab-"+btn.dataset.tab).classList.add("active");
+btn.classList.add("active");
+});
+});
+
+/* ================= SELETOR DE VALIDADE ================= */
+
+function montarOpcoes(){
+const sel=document.getElementById("selectDias");
+sel.innerHTML=OPCOES.map(o=>`<option value="${o.d}" ${o.d==="30"?"selected":""}>${o.d} Dias</option>`).join("");
+
+document.getElementById("priceGrid").innerHTML=OPCOES.map(o=>{
+const c=custosDias[o.d];
+return `<div class="price-opt ${o.d===sel.value?"sel":""}" data-d="${o.d}">
+${o.tag?`<span class="tag">${o.tag}</span>`:""}
+<div class="d">${o.d}</div>
+<div class="u">${o.d==="1"?"DIA":"DIAS"}</div>
+<div class="c">${c} ${c===1?"crédito":"créditos"}</div>
+</div>`;
+}).join("");
+
+document.getElementById("priceGrid").addEventListener("click",e=>{
+const opt=e.target.closest(".price-opt");
+if(!opt)return;
+playClick();
+sel.value=opt.dataset.d;
+document.querySelectorAll(".price-opt").forEach(x=>x.classList.toggle("sel",x===opt));
+atualizarCusto();
+});
+atualizarCusto();
+}
+
+function atualizarCusto(){
+const dias=document.getElementById("selectDias").value;
+const custo=custosDias[dias]||1;
+document.getElementById("lblCusto").textContent=`${custo} ${custo===1?"crédito":"créditos"}`;
+}
+
+/* ================= LOGIN ================= */
+
+async function fazerLogin(){
+if(carregando)return;
+
+const usuario=document.getElementById("loginUser").value.trim();
+const senha=document.getElementById("loginPass").value.trim();
+
+if(!usuario||!senha){mostrarMensagem("Preencha o usuário e a senha.");return;}
+
+carregando=true;
+esconderMensagem();
+
+const button=document.getElementById("loginButton");
+button.disabled=true;
+button.textContent="VERIFICANDO...";
+
+try{
+const data=await firebase("revendedores");
+let encontrado=null;
+
+if(data){
+for(const id in data){
+const item=data[id];
+if(item&&String(item.usuario)===usuario&&String(item.senha)===senha){
+encontrado={id,...item};
+break;
+}
+}
+}
+
+if(!encontrado){mostrarMensagem("Usuário ou senha incorretos.");return;}
+
+revFirebaseId=encontrado.id;
+revAtual=encontrado;
+
+localStorage.setItem("vtx_rev",JSON.stringify({id:revFirebaseId,usuario:revAtual.usuario}));
+
+await firebase(`revendedores/${encodeURIComponent(revFirebaseId)}/online`,{method:"PUT",body:"true"});
+await carregarPainelRevendedor();
+
+}catch(error){
+console.error(error);
+mostrarMensagem(erroAmigavel(error));
+}finally{
+carregando=false;
+button.disabled=false;
+button.textContent="🎅 ENTRAR NO PAINEL";
+}
+}
+
+/* ================= PAINEL ================= */
+
+async function carregarPainelRevendedor(){
+const session=getSession();
+
+if(!session||!session.id){
+document.getElementById("loginBox").style.display="block";
+document.getElementById("painelBox").style.display="none";
+return;
+}
+
+try{
+const conta=await firebase(`revendedores/${encodeURIComponent(session.id)}`);
+
+if(!conta){
+localStorage.removeItem("vtx_rev");
+location.reload();
+return;
+}
+
+revAtual=conta;
+revFirebaseId=session.id;
+
+document.getElementById("loginBox").style.display="none";
+document.getElementById("painelBox").style.display="block";
+document.getElementById("lblUser").textContent=conta.usuario||session.usuario;
+
+atualizarSaldo(conta.creditos);
+await atualizarTabela();
+
+}catch(error){
+console.error(error);
+toast("Erro ao carregar os dados. "+erroAmigavel(error),"error");
+}
+}
+
+function atualizarSaldo(valor){
+document.getElementById("lblCreditos").textContent=(Number.parseFloat(valor)||0).toFixed(1);
+}
+
+async function atualizarTabela(){
+const session=getSession();
+if(!session)return;
+
+const data=await firebase("usuariosT");
+
+let html="";
+let total=0,gasto=0,ativas=0;
+KEYS=[];
+
+if(data){
+for(const uid in data){
+const k=data[uid];
+if(!k||k.criador!==session.usuario)continue;
+
+total++;
+KEYS.push({uid,...k});
+
+const dias=String(k.validade||k.dias||"30");
+gasto+=custosDias[dias]||1;
+
+const status=String(k.status||"desativada");
+if(status==="ativada")ativas++;
+const classe=status==="ativada"?"ativa":status==="punida"?"punida":"desativada";
+
+html+=`
+<tr>
+<td><div class="keycell"><span class="mono">${escapeHTML(k.key)}</span><button class="copy-btn" title="Copiar" data-act="copy" data-uid="${escapeHTML(uid)}">⧉</button></div></td>
+<td>${escapeHTML(dias)} ${dias==="1"?"dia":"dias"}</td>
+<td><span class="badge ${classe}">${escapeHTML(status)}</span></td>
+<td>
+<button class="action-btn" data-act="edit" data-uid="${escapeHTML(uid)}">✏️ Editar</button>
+<button class="action-btn" data-act="reset" data-uid="${escapeHTML(uid)}">Reset</button>
+<button class="action-btn danger" data-act="del" data-uid="${escapeHTML(uid)}">Excluir</button>
+</td>
+</tr>`;
+}
+}
+
+document.getElementById("tabelaRevKeys").innerHTML=
+html||`<tr><td colspan="4" class="empty">🎄 Você ainda não gerou nenhuma key.</td></tr>`;
+
+document.getElementById("statKeysGeradas").textContent=total;
+document.getElementById("statKeysAtivas").textContent=ativas;
+document.getElementById("statGastoTotal").textContent=gasto.toFixed(1);
+document.getElementById("barraGasto").style.width=Math.min(gasto,100)+"%";
+}
+
+document.addEventListener("click",e=>{
+const b=e.target.closest("[data-act]");
+if(!b)return;
+playClick();
+const uid=b.dataset.uid;
+if(b.dataset.act==="copy")return copiarKey(uid);
+if(b.dataset.act==="edit")return revEditarKey(uid);
+if(b.dataset.act==="reset")return revResetarKey(uid);
+if(b.dataset.act==="del")return revExcluirKey(uid);
+});
+
+async function copiarKey(uid){
+const k=KEYS.find(x=>x.uid===uid);
+if(!k)return;
+try{await navigator.clipboard.writeText(k.key);toast("Key copiada: "+k.key);}
+catch(e){toast("Não foi possível copiar.","error");}
+}
+
+/* ================= GERAR KEY ================= */
+
+async function gerarKeyRevendedor(){
+if(carregando)return;
+
+const session=getSession();
+if(!session)return;
+
+carregando=true;
+const button=document.getElementById("generateButton");
+button.disabled=true;
+
+try{
+const conta=await firebase(`revendedores/${encodeURIComponent(session.id)}`);
+if(!conta)throw new Error("Conta não encontrada.");
+
+const dias=document.getElementById("selectDias").value;
+const custo=custosDias[dias]||1;
+const saldo=Number.parseFloat(conta.creditos)||0;
+
+if(saldo<custo){
+toast("Créditos insuficientes! Compre mais na VORTEX STORE.","error");
+return;
+}
+
+const custom=document.getElementById("genKeyCustom").value.trim();
+
+const chars="ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+const rnd=new Uint32Array(6);
+crypto.getRandomValues(rnd);
+const part=Array.from(rnd,n=>chars[n%chars.length]).join("");
+
+const keyGen=custom||`VTX-${part}`;
+const uid="UID_"+crypto.randomUUID().replace(/-/g,"").slice(0,12);
+
+const existente=await firebase("usuariosT");
+if(existente){
+const dup=Object.values(existente).some(k=>k&&String(k.key).toLowerCase()===keyGen.toLowerCase());
+if(dup){toast("Já existe uma key com esse nome. Escolha outro.","error");return;}
+}
+
+const novaConta={
+device:"",
+dias:String(dias),
+validade:String(dias),
+dispositivos:"1",
+key:keyGen,
+status:"ativada",
+uid:uid,
+criador:session.usuario
+};
+
+await firebase(`usuariosT/${uid}`,{method:"PUT",body:JSON.stringify(novaConta)});
+
+try{
+await firebase(`revendedores/${encodeURIComponent(session.id)}/creditos`,{
+method:"PUT",
+body:JSON.stringify(Number((saldo-custo).toFixed(1)))
+});
+}catch(error){
+await firebase(`usuariosT/${uid}`,{method:"DELETE"});
+throw error;
+}
+
+document.getElementById("genKeyCustom").value="";
+toast(`Key ${keyGen} gerada com sucesso! 🎁`);
+await carregarPainelRevendedor();
+
+}catch(error){
+console.error(error);
+toast("Erro ao gerar a key. "+erroAmigavel(error),"error");
+}finally{
+carregando=false;
+button.disabled=false;
+}
+}
+
+/* ================= EDITAR / RESET / EXCLUIR ================= */
+
+async function revEditarKey(uid){
+const session=getSession();
+try{
+const k=await firebase(`usuariosT/${encodeURIComponent(uid)}`);
+
+if(!k||!session||k.criador!==session.usuario){
+toast("Key não encontrada ou sem permissão.","error");
+return;
+}
+
+const r=await openModal({
+title:"✏️ Editar Key",
+desc:"Altere o nome e a validade da key.",
+confirmText:"Salvar",
+fields:[
+{id:"key",label:"NOME DA KEY",value:k.key||""},
+{id:"dias",label:"VALIDADE (DIAS)",type:"number",value:k.validade||k.dias||"30"}
+]
+});
+if(!r)return;
+
+if(!r.key){toast("O nome da key não pode ficar vazio.","error");return;}
+if(!/^[1-9][0-9]{0,3}$/.test(r.dias)){toast("Informe uma validade válida.","error");return;}
+
+await firebase(`usuariosT/${encodeURIComponent(uid)}`,{
+method:"PATCH",
+body:JSON.stringify({key:r.key,dias:String(r.dias),validade:String(r.dias)})
+});
+
+toast("Key editada com sucesso!");
+await carregarPainelRevendedor();
+
+}catch(error){
+console.error(error);
+toast("Erro ao editar a key. "+erroAmigavel(error),"error");
+}
+}
+
+async function revResetarKey(uid){
+if(!await confirmar("Resetar HWID?","O dispositivo vinculado a esta key será desvinculado."))return;
+try{
+const session=getSession();
+const k=await firebase(`usuariosT/${encodeURIComponent(uid)}`);
+
+if(!k||!session||k.criador!==session.usuario){
+toast("Key não encontrada ou sem permissão.","error");
+return;
+}
+
+await firebase(`usuariosT/${encodeURIComponent(uid)}/device`,{method:"PUT",body:JSON.stringify("")});
+toast("HWID resetado com sucesso!");
+await carregarPainelRevendedor();
+}catch(error){
+console.error(error);
+toast("Erro ao resetar o HWID. "+erroAmigavel(error),"error");
+}
+}
+
+async function revExcluirKey(uid){
+if(!await confirmar("Excluir key?","Essa ação não pode ser desfeita."))return;
+try{
+const session=getSession();
+const k=await firebase(`usuariosT/${encodeURIComponent(uid)}`);
+
+if(!k||!session||k.criador!==session.usuario){
+toast("Key não encontrada ou sem permissão.","error");
+return;
+}
+
+await firebase(`usuariosT/${encodeURIComponent(uid)}`,{method:"DELETE"});
+toast("Key excluída com sucesso!");
+await carregarPainelRevendedor();
+}catch(error){
+console.error(error);
+toast("Erro ao excluir a key. "+erroAmigavel(error),"error");
+}
+}
+
+async function logout(){
+const session=getSession();
+try{
+if(session&&session.id){
+await firebase(`revendedores/${encodeURIComponent(session.id)}/online`,{method:"PUT",body:"false"});
+}
+}catch(error){console.error(error);}
+
+localStorage.removeItem("vtx_rev");
+location.reload();
+}
+
+/* ================= LUZES DE NATAL ================= */
+
+(function(){
+const cores=["#ff3b4a","#ffd166","#3ddc84","#4db8ff","#ff7ad9"];
+const box=document.getElementById("lights");
+const qtd=Math.ceil(innerWidth/38);
+let html="";
+for(let i=0;i<qtd;i++){
+html+=`<span class="bulb" style="--c:${cores[i%cores.length]};--d:${(i%5)*.45}s"></span>`;
+}
+box.innerHTML=html;
+})();
+
+/* ================= NEVE ================= */
+
+(function(){
+const canvas=document.getElementById("snowCanvas");
+const ctx=canvas.getContext("2d");
+let w=0,h=0,flakes=[];
+
+function resize(){
+const dpr=Math.min(devicePixelRatio||1,2);
+w=innerWidth;h=innerHeight;
+canvas.width=w*dpr;canvas.height=h*dpr;
+ctx.setTransform(dpr,0,0,dpr,0,0);
+const total=w<600?70:140;
+while(flakes.length<total)flakes.push(createFlake(true));
+flakes.length=total;
+}
+
+function createFlake(initial){
+return{
+x:Math.random()*w,
+y:initial?Math.random()*h:-10,
+radius:.7+Math.random()*2.4,
+speed:.35+Math.random()*1.2,
+wind:Math.random()*.5-.25,
+opacity:.25+Math.random()*.6,
+phase:Math.random()*Math.PI*2
+};
+}
+
+function animate(){
+ctx.clearRect(0,0,w,h);
+flakes.forEach(f=>{
+f.phase+=.012;
+f.y+=f.speed;
+f.x+=f.wind+Math.sin(f.phase)*.25;
+if(f.y>h+10)Object.assign(f,createFlake(false));
+if(f.x<-10)f.x=w+10;
+if(f.x>w+10)f.x=-10;
+ctx.beginPath();
+ctx.arc(f.x,f.y,f.radius,0,Math.PI*2);
+ctx.fillStyle=`rgba(255,255,255,${f.opacity})`;
+ctx.shadowColor="rgba(255,255,255,.6)";
+ctx.shadowBlur=f.radius*2;
+ctx.fill();
+});
+requestAnimationFrame(animate);
+}
+
+resize();
+addEventListener("resize",resize);
+if(!matchMedia("(prefers-reduced-motion: reduce)").matches)animate();
+})();
+
+/* ================= INIT ================= */
+
+carregarTema();
+montarOpcoes();
+
+window.addEventListener("load",()=>{
+const session=getSession();
+if(session&&session.id)carregarPainelRevendedor();
+});
+
+document.getElementById("loginPass").addEventListener("keydown",e=>{
+if(e.key==="Enter")fazerLogin();
+});
+</script>
+</body>
+</html>
