@@ -1617,6 +1617,8 @@ async function initKeySystem() {
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
                 key: newKey,
+                dias: "1",
+                validade: "1",
                 status: "ativada",
                 uid: uid,
                 criador: "AUTO_GENERATOR"
