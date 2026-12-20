@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VORTEX • Admin Panel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+
+<style>
+:root {
+    --bg: #07080c;
+    --surface: #0f1015;
+    --surface2: #14161e;
+    --surface3: #1b1e29;
+    --border: rgba(255,255,255,.07);
+    --border-strong: rgba(255,255,255,.13);
+    --primary: #a855f7;
+    --primary-light: #c084fc;
+    --primary-dark: #7e22ce;
+    --glow: rgba(168,85,247,.18);
+    --text: #f5f5f7;
+    --muted: #9699a8;
+    --success: #22c55e;
+    --danger: #ef4444;
+    --warning: #f59e0b;
+    --shadow: 0 20px 50px rgba(0,0,0,.35);
+}
+
+[data-theme="light"] {
+    --bg: #f3f3f8;
+    --surface: #ffffff;
+    --surface2: #f7f7fc;
+    --surface3: #ececf6;
+    --border: rgba(20,20,40,.09);
+    --border-strong: rgba(20,20,40,.16);
+    --primary: #9333ea;
+    --primary-light: #a855f7;
+    --primary-dark: #7e22ce;
+    --glow: rgba(147,51,234,.12);
+    --text: #171421;
+    --muted: #6b6b80;
+    --success: #16a34a;
+    --danger: #dc2626;
+    --warning: #d97706;
+    --shadow: 0 20px 50px rgba(30,20,60,.12);
+}
+
+* { margin:0; padding:0; box-sizing:border-box; font-family:'Plus Jakarta Sans',sans-serif; }
+
+body {
+    min-height:100vh;
+    padding:22px 18px 60px;
+    overflow-x:hidden;
+    color:var(--text);
+    background:
+        radial-gradient(ellipse at 88% -5%, rgba(168,85,247,.14), transparent 40%),
+        radial-gradient(ellipse at -5% 70%, rgba(88,28,135,.10), transparent 40%),
+        var(--bg);
+    background-attachment: fixed;
+}
+
+button, input, select { font:inherit; }
+svg { width:1em; height:1em; flex-shrink:0; }
+
+.ambient-glow {
+    position:fixed; width:480px; height:480px; top:-220px; right:-140px;
+    border-radius:50%; background:rgba(168,85,247,.14); filter:blur(130px);
+    pointer-events:none; z-index:0;
+}
+
+.container { width:100%; max-width:1280px; margin:auto; position:relative; z-index:1; }
+
+/* ---------- HEADER ---------- */
+header {
+    position:sticky; top:12px; z-index:50;
+    display:flex; align-items:center; justify-content:space-between; gap:18px;
+    padding:14px 20px; margin-bottom:24px;
+    background:color-mix(in srgb, var(--surface) 82%, transparent);
+    backdrop-filter:blur(16px); -webkit-backdrop-filter:blur(16px);
+    border:1px solid var(--border); border-radius:18px;
+    box-shadow:var(--shadow);
+}
+.header-left { display:flex; align-items:center; gap:14px; }
+.logo-img {
+    width:46px; height:46px; border-radius:13px; object-fit:cover;
+    border:1px solid rgba(168,85,247,.6); box-shadow:0 0 24px var(--glow);
+}
+h1 { font-size:16px; font-weight:800; letter-spacing:1.4px; line-height:1; }
+h1 span { display:block; margin-top:6px; color:var(--primary-light); font-size:9px; letter-spacing:3px; }
+
+.top-actions { display:flex; align-items:center; gap:10px; }
+.live-pill {
+    display:flex; align-items:center; gap:8px; padding:8px 12px;
+    background:var(--surface2); border:1px solid var(--border); border-radius:10px;
+    color:var(--muted); font-size:10px; font-weight:700; letter-spacing:.6px;
+}
+.live-dot { width:7px; height:7px; border-radius:50%; background:var(--success); box-shadow:0 0 0 0 rgba(34,197,94,.6); animation:pulse 2s infinite; }
+.live-dot.off { background:var(--danger); animation:none; }
+@keyframes pulse { 70% { box-shadow:0 0 0 7px rgba(34,197,94,0);} 100% { box-shadow:0 0 0 0 rgba(34,197,94,0);} }
+
+.icon-btn {
+    width:40px; height:40px; display:flex; align-items:center; justify-content:center;
+    border-radius:11px; cursor:pointer; color:var(--text); font-size:17px;
+    background:var(--surface2); border:1px solid var(--border); transition:.2s;
+}
+.icon-btn:hover { border-color:var(--primary); transform:translateY(-2px); }
+.icon-btn.spin svg { animation:spin .8s linear infinite; }
+@keyframes spin { to { transform:rotate(360deg);} }
+
+/* ---------- STATS ---------- */
+.grid-stats { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:14px; margin-bottom:20px; }
+.stat-card {
+    position:relative; overflow:hidden; padding:20px;
+    background:linear-gradient(150deg, var(--surface2), var(--surface));
+    border:1px solid var(--border); border-radius:16px; transition:.25s;
+    display:flex; align-items:center; gap:16px;
+}
+.stat-card::after {
+    content:""; position:absolute; width:110px; height:110px; right:-40px; bottom:-55px;
+    border-radius:50%; background:var(--accent, var(--primary)); opacity:.16; filter:blur(22px);
+}
+.stat-card:hover { transform:translateY(-3px); border-color:color-mix(in srgb, var(--accent, var(--primary)) 45%, transparent); }
+.stat-icon {
+    width:46px; height:46px; border-radius:13px; display:flex; align-items:center; justify-content:center;
+    font-size:20px; color:var(--accent, var(--primary));
+    background:color-mix(in srgb, var(--accent, var(--primary)) 14%, transparent);
+    border:1px solid color-mix(in srgb, var(--accent, var(--primary)) 28%, transparent);
+}
+.stat-card span.lbl { display:block; color:var(--muted); font-size:10px; font-weight:800; letter-spacing:1.2px; text-transform:uppercase; }
+.stat-card h3 { margin-top:6px; font-size:28px; font-weight:800; line-height:1; }
+
+/* ---------- CARDS ---------- */
+.card {
+    padding:24px; margin-bottom:20px;
+    background:var(--surface); border:1px solid var(--border); border-radius:18px;
+    box-shadow:0 10px 35px rgba(0,0,0,.08); transition:border-color .2s;
+}
+.card:hover { border-color:rgba(168,85,247,.22); }
+.card-head { display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap; margin-bottom:18px; }
+.card h2 { display:flex; align-items:center; gap:10px; font-size:14px; font-weight:800; }
+.card h2 .ico {
+    width:30px; height:30px; display:flex; align-items:center; justify-content:center; border-radius:9px;
+    color:var(--primary-light); background:var(--glow); border:1px solid rgba(168,85,247,.25); font-size:15px;
+}
+.card .sub { margin-top:4px; color:var(--muted); font-size:12px; }
+.count-chip { padding:3px 9px; border-radius:20px; background:var(--surface3); color:var(--muted); font-size:10px; font-weight:800; }
+
+/* ---------- MAINTENANCE ---------- */
+.maint { display:flex; align-items:center; justify-content:space-between; gap:20px; flex-wrap:wrap; position:relative; overflow:hidden; }
+.maint::before { content:""; position:absolute; left:0; top:0; bottom:0; width:4px; background:var(--success); transition:.3s; }
+.maint.on::before { background:var(--danger); box-shadow:0 0 18px var(--danger); }
+.maint-state { display:flex; align-items:center; gap:14px; }
+.maint-badge { display:inline-flex; align-items:center; gap:7px; margin-top:8px; padding:5px 11px; border-radius:8px; font-size:10px; font-weight:800; letter-spacing:.7px; text-transform:uppercase; }
+.maint-badge.ok { color:var(--success); background:rgba(34,197,94,.1); border:1px solid rgba(34,197,94,.22); }
+.maint-badge.on { color:var(--danger); background:rgba(239,68,68,.1); border:1px solid rgba(239,68,68,.22); }
+.maint-badge i { width:6px; height:6px; border-radius:50%; background:currentColor; }
+
+/* ---------- FORMS ---------- */
+.form-row { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:11px; align-items:end; }
+.field label { display:block; margin-bottom:7px; color:var(--muted); font-size:10px; font-weight:800; letter-spacing:.9px; text-transform:uppercase; }
+input, select {
+    width:100%; min-width:0; min-height:44px; padding:11px 14px;
+    color:var(--text); background:var(--surface2);
+    border:1px solid var(--border); border-radius:11px; outline:none; font-size:12.5px; transition:.2s;
+}
+input::placeholder { color:var(--muted); opacity:.75; }
+input:focus, select:focus { border-color:var(--primary); box-shadow:0 0 0 3px var(--glow); background:var(--surface3); }
+select option { background:var(--surface); color:var(--text); }
+
+/* ---------- BUTTONS ---------- */
+.btn {
+    min-height:44px; padding:11px 18px; display:inline-flex; align-items:center; justify-content:center; gap:8px;
+    border:1px solid transparent; border-radius:11px;
+    background:linear-gradient(135deg,#a855f7,#7e22ce); color:#fff;
+    font-size:11.5px; font-weight:800; letter-spacing:.4px; cursor:pointer;
+    box-shadow:0 6px 20px rgba(147,51,234,.25); transition:.2s; white-space:nowrap;
+}
+.btn:hover { transform:translateY(-2px); box-shadow:0 10px 28px rgba(147,51,234,.35); filter:brightness(1.1); }
+.btn:active { transform:scale(.97); }
+.btn:disabled { opacity:.55; pointer-events:none; }
+.btn-danger { background:linear-gradient(135deg,#ef4444,#b91c1c); box-shadow:0 6px 20px rgba(239,68,68,.2); }
+.btn-success { background:linear-gradient(135deg,#22c55e,#047857); box-shadow:0 6px 20px rgba(22,163,74,.2); }
+.btn-ghost { background:var(--surface2); border-color:var(--border); color:var(--text); box-shadow:none; }
+.btn-ghost:hover { border-color:var(--primary); box-shadow:none; }
+.btn-lg { min-height:48px; min-width:240px; }
+
+/* ---------- TABLES ---------- */
+.table-wrap { overflow-x:auto; border:1px solid var(--border); border-radius:13px; }
+table { width:100%; min-width:680px; border-collapse:collapse; text-align:left; font-size:12.5px; }
+th, td { padding:14px; border-bottom:1px solid var(--border); color:var(--muted); white-space:nowrap; }
+th { background:var(--surface2); font-size:9.5px; font-weight:800; letter-spacing:1.2px; text-transform:uppercase; }
+td strong { color:var(--text); font-weight:700; }
+tbody tr { transition:background .2s; }
+tbody tr:hover { background:var(--glow); }
+tbody tr:last-child td { border-bottom:none; }
+.empty { text-align:center; padding:34px 14px; color:var(--muted); }
+
+.keycell { display:flex; align-items:center; gap:9px; }
+.mono { font-family:'JetBrains Mono',monospace; font-size:12px; font-weight:700; color:var(--text); }
+.copy-btn {
+    width:26px; height:26px; display:inline-flex; align-items:center; justify-content:center;
+    border-radius:7px; background:var(--surface2); border:1px solid var(--border); color:var(--muted); cursor:pointer; transition:.2s; font-size:12px;
+}
+.copy-btn:hover { color:#fff; background:var(--primary); border-color:var(--primary); }
+
+.avatar {
+    width:30px; height:30px; display:inline-flex; align-items:center; justify-content:center; margin-right:10px;
+    border-radius:9px; background:var(--glow); color:var(--primary-light); font-size:12px; font-weight:800; vertical-align:middle;
+}
+
+.badge {
+    display:inline-flex; align-items:center; gap:6px; padding:5px 10px; border-radius:7px;
+    font-size:9.5px; font-weight:800; letter-spacing:.6px; text-transform:uppercase;
+}
+.badge::before { content:""; width:5px; height:5px; border-radius:50%; background:currentColor; }
+.badge.ativa { color:var(--success); background:rgba(34,197,94,.1); border:1px solid rgba(34,197,94,.22); }
+.badge.desativada { color:var(--danger); background:rgba(239,68,68,.1); border:1px solid rgba(239,68,68,.22); }
+.badge.punida { color:var(--warning); background:rgba(245,158,11,.1); border:1px solid rgba(245,158,11,.22); }
+
+.actions-group { display:flex; flex-wrap:wrap; gap:6px; }
+.action-btn {
+    padding:7px 11px; border:1px solid var(--border); border-radius:8px;
+    color:var(--text); background:var(--surface2); font-size:10.5px; font-weight:700; cursor:pointer; transition:.2s;
+}
+.action-btn:hover { color:#fff; background:var(--primary); border-color:var(--primary); transform:translateY(-1px); }
+.action-btn.danger { color:var(--danger); }
+.action-btn.danger:hover { color:#fff; background:var(--danger); border-color:var(--danger); }
+
+.toolbar { display:flex; gap:10px; flex-wrap:wrap; }
+.toolbar input { width:240px; }
+.toolbar select { width:160px; }
+
+.add-rev { margin-top:16px; padding-top:16px; border-top:1px dashed var(--border-strong); display:grid; grid-template-columns:repeat(3,minmax(0,1fr)) auto; gap:10px; align-items:end; }
+
+/* ---------- SKELETON ---------- */
+.skel td { padding:18px 14px; }
+.skel-bar { height:12px; border-radius:6px; background:linear-gradient(90deg,var(--surface2),var(--surface3),var(--surface2)); background-size:200% 100%; animation:shimmer 1.3s infinite; }
+@keyframes shimmer { to { background-position:-200% 0; } }
+
+/* ---------- MODAL ---------- */
+.overlay {
+    position:fixed; inset:0; z-index:200; display:none; align-items:center; justify-content:center; padding:18px;
+    background:rgba(4,4,8,.65); backdrop-filter:blur(6px);
+}
+.overlay.show { display:flex; animation:fade .18s ease; }
+@keyframes fade { from { opacity:0; } }
+.modal {
+    width:100%; max-width:420px; padding:26px; background:var(--surface);
+    border:1px solid var(--border-strong); border-radius:20px; box-shadow:var(--shadow); animation:pop .22s ease;
+}
+@keyframes pop { from { transform:translateY(14px) scale(.97); opacity:0; } }
+.modal h3 { font-size:16px; font-weight:800; }
+.modal p.desc { margin-top:6px; color:var(--muted); font-size:12.5px; line-height:1.5; }
+.modal .fields { display:grid; gap:14px; margin-top:18px; }
+.modal .btns { display:flex; justify-content:flex-end; gap:10px; margin-top:22px; }
+
+/* ---------- TOASTS ---------- */
+#toasts { position:fixed; right:18px; bottom:18px; z-index:300; display:grid; gap:10px; }
+.toast {
+    display:flex; align-items:center; gap:11px; min-width:250px; max-width:360px; padding:13px 16px;
+    background:var(--surface); border:1px solid var(--border-strong); border-left:4px solid var(--primary);
+    border-radius:12px; box-shadow:var(--shadow); font-size:12.5px; font-weight:600; animation:slide .28s ease;
+}
+.toast.success { border-left-color:var(--success); }
+.toast.error { border-left-color:var(--danger); }
+.toast.leave { opacity:0; transform:translateX(30px); transition:.3s; }
+@keyframes slide { from { transform:translateX(40px); opacity:0; } }
+
+::-webkit-scrollbar { width:7px; height:7px; }
+::-webkit-scrollbar-track { background:transparent; }
+::-webkit-scrollbar-thumb { background:#45404e; border-radius:20px; }
+::-webkit-scrollbar-thumb:hover { background:var(--primary); }
+
+/* ---------- RESPONSIVE ---------- */
+@media (max-width:980px) {
+    .grid-stats { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .form-row { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .form-row .btn { grid-column:span 2; }
+    .add-rev { grid-template-columns:1fr; }
+}
+@media (max-width:600px) {
+    body { padding:12px 10px 50px; }
+    header { top:8px; padding:12px; border-radius:15px; }
+    .logo-img { width:38px; height:38px; }
+    h1 { font-size:13px; }
+    .live-pill span.t { display:none; }
+    .stat-card { padding:15px; gap:11px; }
+    .stat-icon { width:38px; height:38px; font-size:16px; }
+    .stat-card h3 { font-size:22px; }
+    .card { padding:17px 13px; border-radius:15px; }
+    .form-row { grid-template-columns:1fr; }
+    .form-row .btn { grid-column:auto; }
+    .btn-lg { width:100%; min-width:0; }
+    .toolbar { width:100%; }
+    .toolbar input, .toolbar select { width:100%; }
+    #toasts { left:10px; right:10px; }
+    .toast { max-width:none; }
+}
+</style>
+</head>
+
+<body>
+<div class="ambient-glow"></div>
+
+<div class="container">
+
+    <header>
+        <div class="header-left">
+            <img src="https://i.pinimg.com/736x/6e/c6/08/6ec6082652cf3caeb3cdc52c5d3ab553.jpg" alt="Vortex" class="logo-img">
+            <h1>VORTEX <span>ADMIN PANEL</span></h1>
+        </div>
+
+        <div class="top-actions">
+            <div class="live-pill"><i class="live-dot" id="liveDot"></i><span class="t" id="liveText">CONECTANDO</span></div>
+            <button class="icon-btn" id="btnRefresh" title="Atualizar" onclick="playClick(); carregarPainelAdmin(true)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg>
+            </button>
+            <button class="icon-btn" onclick="toggleTheme()" id="themeIcon" title="Tema">☀️</button>
+            <button class="btn btn-danger" style="min-height:40px;padding:9px 16px" onclick="playClick(); logout()">Sair</button>
+        </div>
+    </header>
+
+    <!-- STATS -->
+    <div class="grid-stats">
+        <div class="stat-card" style="--accent:var(--primary)">
+            <div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="m11 12 9-9"/><path d="m16 7 3 3"/></svg></div>
+            <div><span class="lbl">Total Keys</span><h3 id="stTotal">0</h3></div>
+        </div>
+        <div class="stat-card" style="--accent:var(--success)">
+            <div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></div>
+            <div><span class="lbl">Ativadas</span><h3 id="stAtivadas" style="color:var(--success)">0</h3></div>
+        </div>
+        <div class="stat-card" style="--accent:var(--danger)">
+            <div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/></svg></div>
+            <div><span class="lbl">Desativadas</span><h3 id="stDesativadas" style="color:var(--danger)">0</h3></div>
+        </div>
+        <div class="stat-card" style="--accent:var(--warning)">
+            <div class="stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 3-6 6.5-6s6.5 2.5 6.5 6"/><path d="M17 11a3 3 0 1 0 0-6"/><path d="M18.5 14.3c2 .6 3.5 2.6 3.5 5.2"/></svg></div>
+            <div><span class="lbl">Revendedores Online</span><h3 id="stRevOnline" style="color:var(--warning)">0</h3></div>
+        </div>
+    </div>
+
+    <!-- MANUTENÇÃO -->
+    <div class="card maint" id="maintCard">
+        <div class="maint-state">
+            <div>
+                <h2><span class="ico">⚙️</span> Status do Servidor / Manutenção</h2>
+                <p class="sub">Controle o funcionamento global do sistema.</p>
+                <span class="maint-badge ok" id="maintBadge"><i></i><b id="maintBadgeText">Verificando...</b></span>
+            </div>
+        </div>
+        <button id="btnManutencao" class="btn btn-lg" onclick="playClick(); toggleManutencao()">Carregando...</button>
+    </div>
+
+    <!-- GERADOR -->
+    <div class="card">
+        <div class="card-head">
+            <div>
+                <h2><span class="ico">🔑</span> Gerador de Chaves (Admin)</h2>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="field"><label>Key personalizada</label><input type="text" id="customKey" placeholder="Opcional (só com qtd. 1)"></div>
+            <div class="field"><label>Validade (dias)</label><input type="number" id="diasAdmin" placeholder="Dias" value="30" min="1"></div>
+            <div class="field"><label>Dispositivos</label>
+                <select id="dispAdmin">
+                    <option value="1">1 Dispositivo</option>
+                    <option value="2">2 Dispositivos</option>
+                    <option value="Livre">Dispositivos Livres</option>
+                </select>
+            </div>
+            <div class="field"><label>Quantidade</label><input type="number" id="qtdMassa" placeholder="Qtd." min="1" max="500" value="1"></div>
+            <button class="btn" id="btnGerar" onclick="playClick(); gerarKeysAdmin()">＋ Gerar Keys</button>
+        </div>
+    </div>
+
+    <!-- REVENDEDORES -->
+    <div class="card">
+        <div class="card-head">
+            <h2><span class="ico">👤</span> Gerenciar Revendedores <span class="count-chip" id="revCount">0</span></h2>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>Usuário</th><th>Créditos Atuais</th><th>Status</th><th>Ações</th></tr></thead>
+                <tbody id="tabelaRevendedores">
+                    <tr class="skel"><td colspan="4"><div class="skel-bar"></div></td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="add-rev">
+            <div class="field"><label>Novo usuário</label><input type="text" id="revUser" placeholder="Usuário" autocomplete="off"></div>
+            <div class="field"><label>Senha</label><input type="password" id="revPass" placeholder="Senha" autocomplete="new-password"></div>
+            <div class="field"><label>Créditos iniciais</label><input type="text" id="revCredito" placeholder="10.0" value="10.0"></div>
+            <button class="btn" onclick="playClick(); criarRevendedor()">＋ Criar Revendedor</button>
+        </div>
+    </div>
+
+    <!-- KEYS -->
+    <div class="card">
+        <div class="card-head">
+            <h2><span class="ico">📋</span> Gerenciamento de Keys <span class="count-chip" id="keyCount">0</span></h2>
+            <div class="toolbar">
+                <input type="text" id="busca" placeholder="🔍 Buscar key ou criador...">
+                <select id="filtroStatus">
+                    <option value="">Todos os status</option>
+                    <option value="ativada">Ativadas</option>
+                    <option value="desativada">Desativadas</option>
+                    <option value="punida">Punidas</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead><tr><th>Key</th><th>Criador</th><th>Status</th><th>Validade</th><th>Disp.</th><th>Ações</th></tr></thead>
+                <tbody id="tabelaKeys">
+                    <tr class="skel"><td colspan="6"><div class="skel-bar"></div></td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+
+<!-- MODAL -->
+<div class="overlay" id="overlay">
+    <form class="modal" id="modalForm">
+        <h3 id="mTitle"></h3>
+        <p class="desc" id="mDesc"></p>
+        <div class="fields" id="mFields"></div>
+        <div class="btns">
+            <button type="button" class="btn btn-ghost" id="mCancel">Cancelar</button>
+            <button type="submit" class="btn" id="mOk">Confirmar</button>
+        </div>
+    </form>
+</div>
+
+<div id="toasts"></div>
+
+<audio id="clickSound" src="https://assets.mixkit.co/active_storage/sfx/2568/2568-preview.mp3" preload="auto"></audio>
+
+<script>
+const FIREBASE_URL = "https://vmteamnew-default-rtdb.firebaseio.com";
+
+/* ================= UTIL ================= */
+
+function playClick() {
+    const s = document.getElementById("clickSound");
+    if (s) { s.currentTime = 0; s.play().catch(() => {}); }
+}
+
+function esc(v) {
+    return String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+function toast(msg, type = "success") {
+    const el = document.createElement("div");
+    el.className = "toast " + type;
+    el.innerHTML = `<span>${type === "success" ? "✅" : type === "error" ? "⚠️" : "ℹ️"}</span><span>${esc(msg)}</span>`;
+    document.getElementById("toasts").appendChild(el);
+    setTimeout(() => { el.classList.add("leave"); setTimeout(() => el.remove(), 320); }, 3600);
+}
+
+/* Todas as chamadas ao Firebase passam por aqui e SEMPRE validam a resposta */
+async function api(path, method = "GET", body) {
+    const opt = { method };
+    if (body !== undefined) {
+        opt.headers = { "Content-Type": "application/json" };
+        opt.body = JSON.stringify(body);
+    }
+    const res = await fetch(`${FIREBASE_URL}/${path}.json`, opt);
+    if (!res.ok) {
+        const err = new Error(`HTTP ${res.status}`);
+        err.status = res.status;
+        throw err;
+    }
+    return res.json();
+}
+
+function erroAmigavel(e) {
+    if (e && (e.status === 401 || e.status === 403))
+        return "Permissão negada pelo Firebase. Ajuste as regras (Rules) do Realtime Database.";
+    if (e && e.status === 404) return "Banco de dados não encontrado. Confira a URL do Firebase.";
+    return "Falha na conexão com o Firebase.";
+}
+
+function setLive(ok) {
+    document.getElementById("liveDot").classList.toggle("off", !ok);
+    document.getElementById("liveText").textContent = ok ? "ONLINE" : "OFFLINE";
+}
+
+/* ================= MODAL ================= */
+
+function openModal({ title, desc = "", fields = [], confirmText = "Confirmar", danger = false }) {
+    return new Promise(resolve => {
+        const ov = document.getElementById("overlay");
+        const form = document.getElementById("modalForm");
+        document.getElementById("mTitle").textContent = title;
+        document.getElementById("mDesc").textContent = desc;
+        document.getElementById("mDesc").style.display = desc ? "block" : "none";
+
+        document.getElementById("mFields").innerHTML = fields.map(f => `
+            <div class="field">
+                <label>${esc(f.label)}</label>
+                <input id="mf_${f.id}" type="${f.type || "text"}" value="${esc(f.value ?? "")}" placeholder="${esc(f.placeholder || "")}" ${f.step ? `step="${f.step}"` : ""} autocomplete="off">
+            </div>`).join("");
+
+        const ok = document.getElementById("mOk");
+        ok.textContent = confirmText;
+        ok.className = "btn" + (danger ? " btn-danger" : "");
+
+        const close = val => {
+            ov.classList.remove("show");
+            form.onsubmit = null;
+            document.getElementById("mCancel").onclick = null;
+            ov.onclick = null;
+            document.removeEventListener("keydown", onKey);
+            resolve(val);
+        };
+        const onKey = e => { if (e.key === "Escape") close(null); };
+
+        form.onsubmit = e => {
+            e.preventDefault();
+            const out = {};
+            fields.forEach(f => out[f.id] = document.getElementById("mf_" + f.id).value.trim());
+            close(out);
+        };
+        document.getElementById("mCancel").onclick = () => close(null);
+        ov.onclick = e => { if (e.target === ov) close(null); };
+        document.addEventListener("keydown", onKey);
+
+        ov.classList.add("show");
+        const first = document.getElementById("mf_" + (fields[0] && fields[0].id));
+        if (first) setTimeout(() => first.focus(), 50);
+    });
+}
+
+const confirmar = (title, desc) => openModal({ title, desc, confirmText: "Sim, confirmar", danger: true }).then(r => r !== null);
+
+/* ================= TEMA ================= */
+
+function toggleTheme() {
+    playClick();
+    const html = document.documentElement;
+    const next = html.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    html.setAttribute("data-theme", next);
+    try { localStorage.setItem("vtx_theme", next); } catch (e) {}
+    document.getElementById("themeIcon").textContent = next === "dark" ? "☀️" : "🌙";
+}
+
+try {
+    if (localStorage.getItem("vtx_theme") === "light") {
+        document.documentElement.setAttribute("data-theme", "light");
+        document.getElementById("themeIcon").textContent = "🌙";
+    }
+} catch (e) {}
+
+/* ================= ESTADO ================= */
+
+let KEYS = [];      // [{uid, ...dados}]
+let REVS = [];      // [{id, ...dados}]
+let manutencaoAtiva = false;
+let carregando = false;
+
+/* ================= CARREGAR ================= */
+
+async function carregarPainelAdmin(manual = false) {
+    if (carregando) return;
+    carregando = true;
+    const btnR = document.getElementById("btnRefresh");
+    btnR.classList.add("spin");
+
+    // cada bloco é independente: se um falhar, os outros continuam
+    const [m, r, k] = await Promise.allSettled([
+        api("manutencaoM/0/status"),
+        api("revendedores"),
+        api("usuariosT")
+    ]);
+
+    let falhou = null;
+
+    if (m.status === "fulfilled") {
+        manutencaoAtiva = (m.value === true || m.value === "true");
+        atualizarBotaoManutencao(manutencaoAtiva);
+    } else { falhou = m.reason; }
+
+    if (r.status === "fulfilled") {
+        REVS = Object.entries(r.value || {})
+            .filter(([, v]) => v && typeof v === "object")
+            .map(([id, v]) => ({ id, ...v }));
+        renderRevendedores();
+    } else { falhou = falhou || r.reason; }
+
+    if (k.status === "fulfilled") {
+        KEYS = Object.entries(k.value || {})
+            .filter(([uid, v]) => uid !== "ips_validos" && v && typeof v === "object" && v.key)
+            .map(([uid, v]) => ({ uid, ...v }));
+        renderKeys();
+    } else { falhou = falhou || k.reason; }
+
+    setLive(!falhou);
+    if (falhou) {
+        console.error("Erro ao carregar painel:", falhou);
+        if (manual || !document.hidden) toast(erroAmigavel(falhou), "error");
+        if (m.status === "rejected") atualizarBotaoManutencao(null);
+    }
+
+    btnR.classList.remove("spin");
+    carregando = false;
+}
+
+/* ================= RENDER ================= */
+
+function renderRevendedores() {
+    document.getElementById("revCount").textContent = REVS.length;
+    document.getElementById("stRevOnline").textContent = REVS.filter(r => r.online === true).length;
+
+    document.getElementById("tabelaRevendedores").innerHTML = REVS.length ? REVS.map(r => {
+        const usuario = String(r.usuario || "Sem usuário");
+        const credito = (parseFloat(r.creditos) || 0).toFixed(1);
+        const on = r.online === true;
+        return `
+        <tr>
+            <td><span class="avatar">${esc(usuario.charAt(0).toUpperCase())}</span><strong>${esc(usuario)}</strong></td>
+            <td style="color:var(--success);font-weight:800;">$${esc(credito)}</td>
+            <td><span class="badge ${on ? "ativa" : "desativada"}">${on ? "online" : "offline"}</span></td>
+            <td>
+                <div class="actions-group">
+                    <button class="action-btn" data-act="addcred" data-id="${esc(r.id)}">＋ Créditos</button>
+                    <button class="action-btn danger" data-act="delrev" data-id="${esc(r.id)}">Excluir</button>
+                </div>
+            </td>
+        </tr>`;
+    }).join("") : `<tr><td colspan="4" class="empty">Nenhum revendedor cadastrado.</td></tr>`;
+}
+
+function renderKeys() {
+    const total = KEYS.length;
+    const ativas = KEYS.filter(k => k.status === "ativada").length;
+    document.getElementById("stTotal").textContent = total;
+    document.getElementById("stAtivadas").textContent = ativas;
+    document.getElementById("stDesativadas").textContent = total - ativas;
+
+    const q = document.getElementById("busca").value.trim().toLowerCase();
+    const fs = document.getElementById("filtroStatus").value;
+
+    const lista = KEYS.filter(k => {
+        const st = k.status || "desativada";
+        if (fs && st !== fs) return false;
+        if (q && !(`${k.key} ${k.criador || "Admin"}`.toLowerCase().includes(q))) return false;
+        return true;
+    });
+
+    document.getElementById("keyCount").textContent = lista.length === total ? total : `${lista.length}/${total}`;
+
+    document.getElementById("tabelaKeys").innerHTML = lista.length ? lista.map(k => {
+        const status = k.status || "desativada";
+        const badge = status === "ativada" ? "ativa" : status === "punida" ? "punida" : "desativada";
+        const validade = k.validade || k.dias || "30";
+        return `
+        <tr>
+            <td>
+                <div class="keycell">
+                    <span class="mono">${esc(k.key)}</span>
+                    <button class="copy-btn" title="Copiar" data-act="copy" data-uid="${esc(k.uid)}">⧉</button>
+                </div>
+            </td>
+            <td>${esc(k.criador || "Admin")}</td>
+            <td><span class="badge ${badge}">${esc(status)}</span></td>
+            <td>${esc(validade)} dias</td>
+            <td>${esc(k.dispositivos || "—")}</td>
+            <td>
+                <div class="actions-group">
+                    <button class="action-btn" data-act="edit" data-uid="${esc(k.uid)}">Editar</button>
+                    <button class="action-btn" data-act="status" data-uid="${esc(k.uid)}">${status === "ativada" ? "Desativar" : "Ativar"}</button>
+                    <button class="action-btn" data-act="punir" data-uid="${esc(k.uid)}">Punição</button>
+                    <button class="action-btn" data-act="reset" data-uid="${esc(k.uid)}">Reset</button>
+                    <button class="action-btn danger" data-act="delkey" data-uid="${esc(k.uid)}">Excluir</button>
+                </div>
+            </td>
+        </tr>`;
+    }).join("") : `<tr><td colspan="6" class="empty">Nenhuma key encontrada.</td></tr>`;
+}
+
+/* Delegação de eventos (sem onclick inline com strings -> sem quebra por aspas / XSS) */
+document.addEventListener("click", e => {
+    const b = e.target.closest("[data-act]");
+    if (!b) return;
+    playClick();
+    const { act, uid, id } = b.dataset;
+    if (act === "copy") return copiarKey(uid);
+    if (act === "edit") return editarKey(uid);
+    if (act === "status") return mudarStatus(uid);
+    if (act === "punir") return punirKeyPrompt(uid);
+    if (act === "reset") return resetarKey(uid);
+    if (act === "delkey") return deletarKey(uid);
+    if (act === "addcred") return adicionarCreditos(id);
+    if (act === "delrev") return deletarRevendedor(id);
+});
+
+document.getElementById("busca").addEventListener("input", renderKeys);
+document.getElementById("filtroStatus").addEventListener("change", renderKeys);
+
+/* ================= MANUTENÇÃO ================= */
+
+function atualizarBotaoManutencao(isAtiva) {
+    const btn = document.getElementById("btnManutencao");
+    const card = document.getElementById("maintCard");
+    const badge = document.getElementById("maintBadge");
+    const txt = document.getElementById("maintBadgeText");
+
+    if (isAtiva === null) {
+        btn.textContent = "Tentar novamente";
+        btn.className = "btn btn-lg btn-ghost";
+        txt.textContent = "Sem conexão";
+        return;
+    }
+    card.classList.toggle("on", isAtiva);
+    badge.className = "maint-badge " + (isAtiva ? "on" : "ok");
+    txt.textContent = isAtiva ? "Manutenção ativa" : "Sistema normal";
+
+    if (isAtiva) {
+        btn.textContent = "MANUTENÇÃO ATIVA (Desligar)";
+        btn.className = "btn btn-lg btn-danger";
+    } else {
+        btn.textContent = "SISTEMA NORMAL (Ligar Manutenção)";
+        btn.className = "btn btn-lg btn-success";
+    }
+}
+
+async function toggleManutencao() {
+    const btn = document.getElementById("btnManutencao");
+    btn.disabled = true;
+    try {
+        // lê o valor real do servidor antes de inverter
+        const atual = await api("manutencaoM/0/status");
+        const estavaAtiva = (atual === true || atual === "true");
+        const novoStatus = estavaAtiva ? "false" : "true";
+
+        // PATCH cria o caminho manutencaoM/0 caso ele ainda não exista no banco novo
+        await api("manutencaoM/0", "PATCH", { status: novoStatus });
+
+        // confirma lendo de volta, para ter certeza que gravou
+        const conferido = await api("manutencaoM/0/status");
+        const agoraAtiva = (conferido === true || conferido === "true");
+
+        if (agoraAtiva !== !estavaAtiva) throw new Error("Valor não foi gravado");
+
+        manutencaoAtiva = agoraAtiva;
+        atualizarBotaoManutencao(agoraAtiva);
+        setLive(true);
+        toast(agoraAtiva ? "Manutenção ATIVADA. Sistema bloqueado." : "Manutenção desligada. Sistema normal.", agoraAtiva ? "info" : "success");
+    } catch (e) {
+        console.error(e);
+        toast("Não foi possível alterar a manutenção. " + erroAmigavel(e), "error");
+        setLive(false);
+    } finally {
+        btn.disabled = false;
+    }
+}
+
+/* ================= KEYS ================= */
+
+function gerarParteKey() {
+    const chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+    const arr = new Uint32Array(6);
+    crypto.getRandomValues(arr);
+    return Array.from(arr, n => chars[n % chars.length]).join("");
+}
+
+async function gerarKeysAdmin() {
+    const custom = document.getElementById("customKey").value.trim();
+    const dias = document.getElementById("diasAdmin").value || "30";
+    const disp = document.getElementById("dispAdmin").value;
+    const qtd = parseInt(document.getElementById("qtdMassa").value) || 1;
+
+    if (qtd < 1 || qtd > 500) return toast("Escolha uma quantidade entre 1 e 500.", "error");
+
+    const btn = document.getElementById("btnGerar");
+    btn.disabled = true;
+    btn.textContent = "Gerando...";
+
+    try {
+        const tarefas = [];
+        for (let i = 0; i < qtd; i++) {
+            const keyGen = custom && qtd === 1 ? custom : `VTX-${gerarParteKey()}`;
+            const uid = "UID_" + Math.random().toString(36).slice(2, 11);
+            tarefas.push(() => api(`usuariosT/${uid}`, "PUT", {
+                device: "",
+                dias: String(dias),
+                validade: String(dias),
+                dispositivos: String(disp),
+                key: keyGen,
+                status: "ativada",
+                uid: uid,
+                criador: "Admin"
+            }));
+        }
+        // envia em lotes de 10 para ser rápido sem sobrecarregar
+        for (let i = 0; i < tarefas.length; i += 10) {
+            await Promise.all(tarefas.slice(i, i + 10).map(fn => fn()));
+        }
+        document.getElementById("customKey").value = "";
+        toast(`${qtd} key(s) gerada(s) com sucesso!`);
+        carregarPainelAdmin();
+    } catch (e) {
+        toast("Erro ao gerar keys. " + erroAmigavel(e), "error");
+    } finally {
+        btn.disabled = false;
+        btn.textContent = "＋ Gerar Keys";
+    }
+}
+
+const getKey = uid => KEYS.find(k => k.uid === uid);
+
+async function copiarKey(uid) {
+    const k = getKey(uid);
+    if (!k) return;
+    try {
+        await navigator.clipboard.writeText(k.key);
+        toast("Key copiada: " + k.key);
+    } catch (e) {
+        toast("Não foi possível copiar automaticamente.", "error");
+    }
+}
+
+async function editarKey(uid) {
+    const k = getKey(uid);
+    if (!k) return;
+    const r = await openModal({
+        title: "Editar Key",
+        desc: "Altere o nome e a validade da key.",
+        confirmText: "Salvar",
+        fields: [
+            { id: "key", label: "Nome da Key", value: k.key },
+            { id: "dias", label: "Validade (dias)", type: "number", value: k.validade || k.dias || "30" }
+        ]
+    });
+    if (!r || !r.key || !r.dias) return;
+    try {
+        await api(`usuariosT/${uid}`, "PATCH", { key: r.key, validade: String(r.dias), dias: String(r.dias) });
+        toast("Key editada com sucesso!");
+        carregarPainelAdmin();
+    } catch (e) { toast("Erro ao editar. " + erroAmigavel(e), "error"); }
+}
+
+async function mudarStatus(uid) {
+    const k = getKey(uid);
+    if (!k) return;
+    const novo = (k.status === "ativada") ? "desativada" : "ativada";
+    try {
+        await api(`usuariosT/${uid}/status`, "PUT", novo);
+        toast(`Key ${novo}.`);
+        carregarPainelAdmin();
+    } catch (e) { toast("Erro ao mudar status. " + erroAmigavel(e), "error"); }
+}
+
+async function punirKeyPrompt(uid) {
+    const r = await openModal({
+        title: "Aplicar Punição",
+        desc: "A key ficará com status “punida”.",
+        confirmText: "Punir",
+        danger: true,
+        fields: [
+            { id: "motivo", label: "Motivo da punição", placeholder: "Ex: compartilhamento de key" },
+            { id: "dias", label: "Dias de punição", type: "number", value: "7" }
+        ]
+    });
+    if (!r || !r.motivo || !r.dias) return;
+    try {
+        await api(`usuariosT/${uid}`, "PATCH", { status: "punida", motivoPunicao: r.motivo, diasPunicao: r.dias });
+        toast("Punição aplicada com sucesso!");
+        carregarPainelAdmin();
+    } catch (e) { toast("Erro ao punir. " + erroAmigavel(e), "error"); }
+}
+
+async function resetarKey(uid) {
+    try {
+        await api(`usuariosT/${uid}/device`, "PUT", "");
+        toast("Key resetada com sucesso!");
+        carregarPainelAdmin();
+    } catch (e) { toast("Erro ao resetar. " + erroAmigavel(e), "error"); }
+}
+
+async function deletarKey(uid) {
+    const k = getKey(uid);
+    if (!await confirmar("Excluir key?", `A key ${k ? k.key : ""} será removida permanentemente.`)) return;
+    try {
+        await api(`usuariosT/${uid}`, "DELETE");
+        toast("Key excluída.");
+        carregarPainelAdmin();
+    } catch (e) { toast("Erro ao excluir. " + erroAmigavel(e), "error"); }
+}
+
+/* ================= REVENDEDORES ================= */
+
+async function adicionarCreditos(idRev) {
+    const rev = REVS.find(r => r.id === idRev);
+    const r = await openModal({
+        title: "Adicionar Créditos",
+        desc: `Revendedor: ${rev ? rev.usuario : ""}. Use valores negativos para descontar.`,
+        confirmText: "Aplicar",
+        fields: [{ id: "qtd", label: "Quantidade", type: "number", step: "any", placeholder: "Ex: 10 ou -5" }]
+    });
+    if (!r || r.qtd === "" || isNaN(r.qtd)) return;
+    try {
+        const atual = parseFloat(await api(`revendedores/${idRev}/creditos`)) || 0;
+        const novo = atual + parseFloat(r.qtd);
+        await api(`revendedores/${idRev}/creditos`, "PUT", novo.toFixed(1));
+        toast("Créditos atualizados com sucesso!");
+        carregarPainelAdmin();
+    } catch (e) { toast("Erro ao atualizar créditos. " + erroAmigavel(e), "error"); }
+}
+
+async function deletarRevendedor(idRev) {
+    const rev = REVS.find(r => r.id === idRev);
+    if (!await confirmar("Excluir revendedor?", `O revendedor ${rev ? rev.usuario : ""} será removido permanentemente.`)) return;
+    try {
+        await api(`revendedores/${idRev}`, "DELETE");
+        toast("Revendedor excluído.");
+        carregarPainelAdmin();
+    } catch (e) { toast("Erro ao excluir. " + erroAmigavel(e), "error"); }
+}
+
+async function criarRevendedor() {
+    const user = document.getElementById("revUser").value.trim();
+    const pass = document.getElementById("revPass").value.trim();
+    const credito = document.getElementById("revCredito").value.trim() || "0";
+
+    if (!user || !pass) return toast("Preencha usuário e senha!", "error");
+
+    const revId = "rev_" + Math.random().toString(36).slice(2, 11);
+    try {
+        await api(`revendedores/${revId}`, "PUT", { usuario: user, senha: pass, creditos: credito, online: false });
+        toast("Revendedor criado com sucesso!");
+        document.getElementById("revUser").value = "";
+        document.getElementById("revPass").value = "";
+        document.getElementById("revCredito").value = "10.0";
+        carregarPainelAdmin();
+    } catch (e) { toast("Erro ao criar revendedor. " + erroAmigavel(e), "error"); }
+}
+
+/* ================= SAIR ================= */
+
+function logout() {
+    try { localStorage.removeItem("vtx_admin"); } catch (e) {}
+    location.reload();
+}
+
+window.onload = () => {
+    carregarPainelAdmin();
+    setInterval(() => { if (!document.hidden && !document.getElementById("overlay").classList.contains("show")) carregarPainelAdmin(); }, 30000);
+};
+</script>
+
+</body>
+</html>
