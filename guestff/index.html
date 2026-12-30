@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101827">
+  <title>Gerador de arquivo Guest</title>
+  <style>
+    :root { color-scheme: dark; --bg:#0b1220; --panel:#121d30; --line:#26364f; --text:#edf3ff; --muted:#9aabc4; --accent:#6d8cff; }
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100vh; padding:32px 16px; display:grid; place-items:center; background:radial-gradient(circle at top,#1a2a49 0,#0b1220 55%); color:var(--text); font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif; }
+    main { width:min(100%,620px); background:rgba(18,29,48,.96); border:1px solid var(--line); border-radius:20px; padding:28px; box-shadow:0 24px 70px #0006; }
+    h1 { margin:0 0 8px; font-size:clamp(1.5rem,4vw,2rem); }
+    p { color:var(--muted); margin:0 0 22px; }
+    label { display:block; font-weight:650; margin:0 0 9px; }
+    textarea { width:100%; min-height:126px; resize:vertical; border:1px solid var(--line); border-radius:12px; padding:14px; background:#0a1322; color:var(--text); font:14px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace; outline:none; }
+    textarea:focus { border-color:var(--accent); box-shadow:0 0 0 3px #6d8cff25; }
+    .hint { font-size:.88rem; margin:9px 0 18px; }
+    button { width:100%; border:0; border-radius:12px; padding:13px 18px; background:var(--accent); color:white; font-weight:750; font-size:1rem; cursor:pointer; }
+    button:hover { filter:brightness(1.1); } button:disabled { opacity:.55; cursor:wait; }
+    #status, #verifyStatus { min-height:25px; margin:14px 0 0; font-size:.92rem; white-space:pre-wrap; overflow-wrap:anywhere; }
+    #verifyStatus:not(:empty) { display:block; padding:13px 14px; border:1px solid var(--line); border-radius:10px; background:#0a1322; }
+    .success { color:#7ee2ad; } .error { color:#ff9a9a; }
+    .privacy { border-top:1px solid var(--line); padding-top:16px; margin-top:20px; font-size:.83rem; color:var(--muted); }
+    code { color:#d8e2ff; }
+    .tabs { display:flex; gap:8px; margin:20px 0 22px; padding:5px; border:1px solid var(--line); border-radius:14px; background:#0a1322; }
+    .tab { width:50%; padding:11px 12px; border-radius:10px; background:transparent; color:var(--muted); }
+    .tab[aria-selected="true"] { background:var(--accent); color:#fff; }
+    .panel[hidden] { display:none; }
+    .result { padding:12px 14px; border:1px solid var(--line); border-radius:10px; background:#0a1322; white-space:pre-wrap; overflow-wrap:anywhere; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Ferramentas Guest</h1>
+    <p>Gere o arquivo guest, confira os campos localmente ou consulte uma conta pela API usando o servidor local.</p>
+
+    <div class="tabs" role="tablist" aria-label="Ferramentas Guest">
+      <button class="tab" id="tabGenerate" type="button" role="tab" aria-selected="true" aria-controls="generatePanel">Gerar arquivo Guest</button>
+      <button class="tab" id="tabVerify" type="button" role="tab" aria-selected="false" aria-controls="verifyPanel">Verificar Guest</button>
+    </div>
+
+    <section class="panel" id="generatePanel" role="tabpanel" aria-labelledby="tabGenerate">
+    <h2>Gerar arquivo Guest</h2>
+    <p>Cole UID:token ou o JSON pronto para gerar <code>guest100067.dat</code> e o pacote ZIP.</p>
+    <label for="guestData">UID:token ou JSON</label>
+    <textarea id="guestData" spellcheck="false" autocomplete="off" placeholder="Ex.: 4423692390:SEU_TOKEN_AQUI"></textarea>
+    <div class="hint">Aceita UID:token, JSON completo ou trecho com os campos Garena. Mesmo se o JSON estiver incompleto, tenta localizar UID e token e organizar automaticamente.</div>
+
+    <button id="generate" type="button">Gerar e baixar ZIP</button>
+    <div id="status" role="status" aria-live="polite"></div>
+    </section>
+
+    <section class="panel" id="verifyPanel" role="tabpanel" aria-labelledby="tabVerify" hidden>
+      <h2>Verificar Guest</h2>
+      <p>Confira o formato localmente ou consulte uma conta individual pela API. A consulta online exige iniciar o servidor local pelo arquivo iniciar.bat.</p>
+      <label for="verifyData">UID:token ou JSON com campos Garena</label>
+      <textarea id="verifyData" spellcheck="false" autocomplete="off" placeholder="UID:password ou trecho JSON"></textarea>
+      <div class="hint">Campos esperados: <code>com.garena.msdk.guest_uid</code> e <code>com.garena.msdk.guest_password</code>.</div>
+      <button id="verifyButton" type="button">Verificar formato local</button>
+      <button id="verifyOnlineButton" type="button" style="margin-top:10px;background:#248b69">Verificar conta online</button>
+      <div id="verifyStatus" role="status" aria-live="polite"></div>
+    </section>
+
+    <div class="privacy">O gerador e a verificação de formato funcionam localmente. A verificação online usa o servidor local e envia UID e password à rota /GetGuest de chk.freefirelikes.com. A consulta é individual; não use credenciais de terceiros.</div>
+  </main>
+
+  <script>
+    const tabGenerate = document.getElementById('tabGenerate');
+    const tabVerify = document.getElementById('tabVerify');
+    const generatePanel = document.getElementById('generatePanel');
+    const verifyPanel = document.getElementById('verifyPanel');
+    function showTab(which) {
+      const generating = which === 'generate';
+      tabGenerate.setAttribute('aria-selected', String(generating));
+      tabVerify.setAttribute('aria-selected', String(!generating));
+      generatePanel.hidden = !generating;
+      verifyPanel.hidden = generating;
+    }
+    tabGenerate.addEventListener('click', () => showTab('generate'));
+    tabVerify.addEventListener('click', () => showTab('verify'));
+
+    function extractGuest(raw) {
+      const keys = ['com.garena.msdk.guest_uid', 'com.garena.msdk.guest_password'];
+      const visit = (obj) => {
+        if (!obj || typeof obj !== 'object') return null;
+        if (keys.some(k => Object.prototype.hasOwnProperty.call(obj, k)))
+          return { uid: String(obj[keys[0]] ?? '').trim(), token: String(obj[keys[1]] ?? '').trim() };
+        for (const value of Object.values(obj)) { const found = visit(value); if (found) return found; }
+        return null;
+      };
+      for (const candidate of [raw, `{${raw}}`]) {
+        try { const found = visit(JSON.parse(candidate)); if (found) return found; } catch (_) {}
+      }
+      const read = key => {
+        const escaped = key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        return raw.match(new RegExp(`[\"']?${escaped}[\"']?\\s*:\\s*[\"']?([^\"'\\s,}]+)`, 'i'))?.[1] || '';
+      };
+      const uid = read(keys[0]), token = read(keys[1]);
+      if (uid || token) return { uid, token };
+      const i = raw.indexOf(':');
+      if (i > 0 && i === raw.lastIndexOf(':')) return { uid: raw.slice(0, i).trim(), token: raw.slice(i + 1).trim() };
+      return null;
+    }
+
+    document.getElementById('verifyButton').addEventListener('click', () => {
+      const out = document.getElementById('verifyStatus');
+      out.className = ''; out.textContent = '';
+      const raw = document.getElementById('verifyData').value.trim();
+      if (!raw) { out.textContent = 'Cole os dados para conferir.'; out.className = 'error'; return; }
+      const data = extractGuest(raw);
+      if (!data || !data.uid || !data.token) { out.textContent = 'Não encontrei UID e password juntos. Confira os nomes dos campos e tente novamente.'; out.className = 'error'; return; }
+      if (!/^\d+$/.test(data.uid) || !data.token || /\s/.test(data.token) || data.token.length > 512) { out.textContent = 'Campos encontrados, mas o formato parece incorreto: UID deve ser numérico e password alfanumérico.'; out.className = 'error'; return; }
+      out.textContent = `Formato local válido.\nUID: ${data.uid}\nPassword: encontrado (${data.token.length} caracteres).\n\nIsso não confirma que a credencial autentica ou que a conta está ativa.`;
+      out.className = 'success';
+    });
+
+    document.getElementById('verifyOnlineButton').addEventListener('click', async () => {
+      const out = document.getElementById('verifyStatus');
+      const btn = document.getElementById('verifyOnlineButton');
+      out.className = ''; out.textContent = '';
+      const raw = document.getElementById('verifyData').value.trim();
+      if (!raw) {
+        out.textContent = 'Cole UID:password ou o JSON com os campos Garena.';
+        out.className = 'error'; return;
+      }
+      const data = extractGuest(raw);
+      if (!data || !data.uid || !data.token || !/^\d+$/.test(data.uid) || /\s/.test(data.token) || data.token.length > 512) {
+        out.textContent = 'Não encontrei UID e password em formato válido. O UID deve ser numérico e o password não pode conter espaços.';
+        out.className = 'error'; return;
+      }
+      const confirmed = window.confirm('A consulta enviará o UID e o password desta conta para chk.freefirelikes.com. Deseja continuar?');
+      if (!confirmed) return;
+
+      btn.disabled = true;
+      btn.textContent = 'Verificando conta...';
+      out.textContent = 'Consultando a API pelo servidor local...';
+      out.className = '';
+      out.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+      try {
+        // A página chama o servidor local. O servidor faz a chamada externa
+        // para evitar que o navegador bloqueie a resposta por CORS.
+        const response = await fetch('/api/getguest', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          cache: 'no-store',
+          body: JSON.stringify({ uid: data.uid, password: data.token })
+        });
+        const payload = await response.json().catch(() => null);
+        if (!response.ok || !payload) {
+          const message = payload?.message || `O servidor local respondeu HTTP ${response.status}.`;
+          throw new Error(message);
+        }
+        if (payload.success !== true || !payload.result?.accountInfo) {
+          out.textContent = [
+            'A API não confirmou a autenticação desta conta.',
+            `Código: ${payload.error || 'SEM_CODIGO'}`,
+            payload.message || 'Nenhum detalhe foi fornecido pelo serviço.',
+            payload.solution ? `Orientação: ${payload.solution}` : '',
+            payload.upstreamStatus ? `HTTP da API: ${payload.upstreamStatus}` : ''
+          ].filter(Boolean).join('\n');
+          out.className = 'error';
+          return;
+        }
+
+        const info = payload.result.accountInfo;
+        const wallet = payload.result.walletInfo || {};
+        const rank = payload.result.rankInfo || {};
+        out.textContent = [
+          'CONTA CONFIRMADA PELA API',
+          `Nome: ${info.accountName ?? 'Não informado'}`,
+          `ID da conta: ${info.accountId ?? 'Não informado'}`,
+          `Região: ${info.region ?? 'Não informado'}`,
+          `Nível: ${info.level ?? 'Não informado'}`,
+          `Experiência: ${info.exp ?? 'Não informado'}`,
+          `Diamantes: ${wallet.gems ?? 'Não informado'}`,
+          `Moedas: ${wallet.coins ?? 'Não informado'}`,
+          `Rank BR: ${rank.rankBRName ?? rank.rankBR ?? 'Não informado'}`,
+          `Rank CS: ${rank.rankCSName ?? rank.rankCS ?? 'Não informado'}`,
+          `Plataforma: ${payload.result.guestBasicInfo?.platform ?? 'Não informado'}`
+        ].join('\n');
+        out.className = 'success';
+      } catch (error) {
+        const message = error?.message || 'Falha desconhecida.';
+        const likelyOffline = error instanceof TypeError || /failed to fetch|networkerror/i.test(message);
+        out.textContent = likelyOffline
+          ? 'Não consegui conectar ao servidor local. Não abra este HTML com duplo clique. Extraia o ZIP e execute iniciar.bat; a página precisa estar aberta em http://127.0.0.1:8787.\n\nSe o servidor já estiver rodando, confira se a janela do terminal continua aberta.'
+          : `Falha na consulta: ${message}\n\nNenhuma conclusão sobre a conta foi feita.`;
+        out.className = 'error';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Verificar conta online';
+        out.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    });
+
+    const input = document.getElementById('guestData');
+    const button = document.getElementById('generate');
+    const status = document.getElementById('status');
+
+    button.addEventListener('click', async () => {
+      status.textContent = '';
+      status.className = '';
+
+      const raw = input.value.trim();
+      let uid = '';
+      let token = '';
+
+      if (!raw) {
+        status.textContent = 'Cole o UID:token ou o JSON da conta.';
+        status.className = 'error';
+        return;
+      }
+
+      // Procura os campos Garena mesmo se o conteúdo vier como fragmento
+      // ou JSON incompleto; depois sempre monta o JSON no formato correto.
+      const findGarenaFields = (value) => {
+        if (!value || typeof value !== 'object') return null;
+        if (Object.prototype.hasOwnProperty.call(value, 'com.garena.msdk.guest_uid') ||
+            Object.prototype.hasOwnProperty.call(value, 'com.garena.msdk.guest_password')) {
+          return {
+            uid: String(value['com.garena.msdk.guest_uid'] ?? '').trim(),
+            token: String(value['com.garena.msdk.guest_password'] ?? '').trim()
+          };
+        }
+        for (const child of Object.values(value)) {
+          const found = findGarenaFields(child);
+          if (found && (found.uid || found.token)) return found;
+        }
+        return null;
+      };
+
+      let extracted = null;
+      // Aceita JSON completo, fragmento sem chaves externas e campos com
+      // aspas ausentes/irregulares (comum ao copiar trechos de arquivos).
+      for (const candidate of [raw, `{${raw}}`]) {
+        try {
+          extracted = findGarenaFields(JSON.parse(candidate));
+          if (extracted && (extracted.uid || extracted.token)) break;
+        } catch (_) { /* tenta a próxima forma */ }
+      }
+
+      if (!extracted || (!extracted.uid && !extracted.token)) {
+        const readField = (key) => {
+          const escapedKey = key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+          const pattern = new RegExp(`(?:[\"']?${escapedKey}[\"']?)\\s*:\\s*[\"']?([^\"'\\s,}]+)`, 'i');
+          return raw.match(pattern)?.[1] ?? '';
+        };
+        const foundUid = readField('com.garena.msdk.guest_uid');
+        const foundToken = readField('com.garena.msdk.guest_password');
+        if (foundUid || foundToken) extracted = { uid: foundUid, token: foundToken };
+      }
+
+      if (extracted && extracted.uid && extracted.token) {
+        uid = extracted.uid;
+        token = extracted.token;
+      } else {
+        // Também aceita UID:token simples.
+        const separator = raw.indexOf(':');
+        if (separator > 0 && separator === raw.lastIndexOf(':')) {
+          uid = raw.slice(0, separator).trim();
+          token = raw.slice(separator + 1).trim();
+        } else {
+          status.textContent = 'Não encontrei os dois campos. Cole UID:token ou um trecho contendo com.garena.msdk.guest_uid e com.garena.msdk.guest_password.';
+          status.className = 'error';
+          return;
+        }
+      }
+
+      if (!/^\d+$/.test(uid) || !/^[A-Za-z0-9]+$/.test(token)) {
+        status.textContent = 'Confira os dados: o UID deve conter apenas números e o token apenas letras e números.';
+        status.className = 'error';
+        return;
+      }
+
+      const guest = {
+        guest_account_info: {
+          'com.garena.msdk.guest_uid': uid,
+          'com.garena.msdk.guest_password': token
+        }
+      };
+
+      button.disabled = true;
+      button.textContent = 'Preparando arquivo...';
+
+      try {
+        // Cria um ZIP sem bibliotecas externas, para funcionar também offline.
+        const filename = new TextEncoder().encode('guest100067.dat');
+        const fileData = new TextEncoder().encode(JSON.stringify(guest));
+        const crc32 = (bytes) => {
+          let crc = 0xffffffff;
+          for (const byte of bytes) {
+            crc ^= byte;
+            for (let bit = 0; bit < 8; bit++) {
+              crc = (crc >>> 1) ^ ((crc & 1) ? 0xedb88320 : 0);
+            }
+          }
+          return (crc ^ 0xffffffff) >>> 0;
+        };
+        const crc = crc32(fileData);
+        const u16 = (n) => [n & 255, (n >>> 8) & 255];
+        const u32 = (n) => [n & 255, (n >>> 8) & 255, (n >>> 16) & 255, (n >>> 24) & 255];
+        const localHeader = new Uint8Array([
+          ...u32(0x04034b50), ...u16(20), ...u16(0), ...u16(0),
+          ...u16(0), ...u16(0), ...u32(crc), ...u32(fileData.length),
+          ...u32(fileData.length), ...u16(filename.length), ...u16(0)
+        ]);
+        const centralHeader = new Uint8Array([
+          ...u32(0x02014b50), ...u16(20), ...u16(20), ...u16(0), ...u16(0),
+          ...u16(0), ...u16(0), ...u32(crc), ...u32(fileData.length),
+          ...u32(fileData.length), ...u16(filename.length), ...u16(0),
+          ...u16(0), ...u16(0), ...u16(0), ...u32(0), ...u32(0)
+        ]);
+        const centralOffset = localHeader.length + filename.length + fileData.length;
+        const endRecord = new Uint8Array([
+          ...u32(0x06054b50), ...u16(0), ...u16(0), ...u16(1), ...u16(1),
+          ...u32(centralHeader.length + filename.length), ...u32(centralOffset), ...u16(0)
+        ]);
+        const blob = new Blob([
+          localHeader, filename, fileData,
+          centralHeader, filename, endRecord
+        ], { type: 'application/zip' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'conta.zip';
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+        status.textContent = 'Pronto! O arquivo conta.zip contém guest100067.dat.';
+        status.className = 'success';
+      } catch (error) {
+        status.textContent = 'Ocorreu um erro ao criar o ZIP. Tente novamente.';
+        status.className = 'error';
+      } finally {
+        button.disabled = false;
+        button.textContent = 'Gerar e baixar ZIP';
+      }
+    });
+  </script>
+</body>
+</html>
