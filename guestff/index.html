@@ -11,6 +11,7 @@
     body { margin:0; min-height:100vh; padding:32px 16px; display:grid; place-items:center; background:radial-gradient(circle at top,#1a2a49 0,#0b1220 55%); color:var(--text); font:16px/1.5 system-ui,-apple-system,Segoe UI,sans-serif; }
     main { width:min(100%,620px); background:rgba(18,29,48,.96); border:1px solid var(--line); border-radius:20px; padding:28px; box-shadow:0 24px 70px #0006; }
     h1 { margin:0 0 8px; font-size:clamp(1.5rem,4vw,2rem); }
+    h2 { margin:0 0 8px; font-size:1.25rem; }
     p { color:var(--muted); margin:0 0 22px; }
     label { display:block; font-weight:650; margin:0 0 9px; }
     textarea { width:100%; min-height:126px; resize:vertical; border:1px solid var(--line); border-radius:12px; padding:14px; background:#0a1322; color:var(--text); font:14px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace; outline:none; }
@@ -28,6 +29,13 @@
     .tab[aria-selected="true"] { background:var(--accent); color:#fff; }
     .panel[hidden] { display:none; }
     .result { padding:12px 14px; border:1px solid var(--line); border-radius:10px; background:#0a1322; white-space:pre-wrap; overflow-wrap:anywhere; }
+    .options { margin:0 0 18px; padding:12px 14px; border:1px solid var(--line); border-radius:12px; background:#0a1322; }
+    .check { display:flex; align-items:flex-start; gap:9px; margin:0; font-weight:600; cursor:pointer; }
+    .check input, .radio input { margin:3px 0 0; accent-color:var(--accent); }
+    .sub-options { margin-top:11px; padding-top:11px; border-top:1px dashed var(--line); }
+    .sub-options[hidden] { display:none; }
+    .radio { display:flex; align-items:flex-start; gap:9px; margin:0; font-weight:500; font-size:.9rem; color:var(--muted); cursor:pointer; }
+    .radio + .radio { margin-top:8px; }
   </style>
 </head>
 <body>
@@ -42,10 +50,27 @@
 
     <section class="panel" id="generatePanel" role="tabpanel" aria-labelledby="tabGenerate">
     <h2>Gerar arquivo Guest</h2>
-    <p>Cole UID:token ou o JSON pronto para gerar <code>guest100067.dat</code> e o pacote ZIP.</p>
-    <label for="guestData">UID:token ou JSON</label>
+    <p>Cole UID:token ou o JSON pronto para gerar <code>guest100067.dat</code> e o pacote ZIP. Para várias contas, marque a opção abaixo e coloque uma por linha.</p>
+    <label for="guestData" id="guestDataLabel">UID:token ou JSON</label>
     <textarea id="guestData" spellcheck="false" autocomplete="off" placeholder="Ex.: 4423692390:SEU_TOKEN_AQUI"></textarea>
-    <div class="hint">Aceita UID:token, JSON completo ou trecho com os campos Garena. Mesmo se o JSON estiver incompleto, tenta localizar UID e token e organizar automaticamente.</div>
+    <div class="hint" id="guestHint">Aceita UID:token, JSON completo ou trecho com os campos Garena. Mesmo se o JSON estiver incompleto, tenta localizar UID e token e organizar automaticamente.</div>
+
+    <div class="options">
+      <label class="check">
+        <input type="checkbox" id="multiMode">
+        <span>Várias contas (uma por linha)</span>
+      </label>
+      <div class="sub-options" id="multiOptions" hidden>
+        <label class="radio">
+          <input type="radio" name="multiOutput" value="combined" checked>
+          <span>Um único ZIP organizado (uma pasta por conta)</span>
+        </label>
+        <label class="radio">
+          <input type="radio" name="multiOutput" value="separate">
+          <span>Um ZIP separado para cada conta (<code>conta_UID.zip</code>)</span>
+        </label>
+      </div>
+    </div>
 
     <button id="generate" type="button">Gerar e baixar ZIP</button>
     <div id="status" role="status" aria-live="polite"></div>
@@ -94,7 +119,7 @@
       }
       const read = key => {
         const escaped = key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-        return raw.match(new RegExp(`[\"']?${escaped}[\"']?\\s*:\\s*[\"']?([^\"'\\s,}]+)`, 'i'))?.[1] || '';
+        return raw.match(new RegExp(`["']?${escaped}["']?\\s*:\\s*["']?([^"'\\s,}]+)`, 'i'))?.[1] || '';
       };
       const uid = read(keys[0]), token = read(keys[1]);
       if (uid || token) return { uid, token };
@@ -198,146 +223,278 @@
     const input = document.getElementById('guestData');
     const button = document.getElementById('generate');
     const status = document.getElementById('status');
+    const multiMode = document.getElementById('multiMode');
+    const multiOptions = document.getElementById('multiOptions');
+    const guestDataLabel = document.getElementById('guestDataLabel');
+    const guestHint = document.getElementById('guestHint');
+    const K_UID = 'com.garena.msdk.guest_uid';
+    const K_PWD = 'com.garena.msdk.guest_password';
+    const wait = (ms) => new Promise(r => setTimeout(r, ms));
 
-    button.addEventListener('click', async () => {
-      status.textContent = '';
-      status.className = '';
-
-      const raw = input.value.trim();
-      let uid = '';
-      let token = '';
-
-      if (!raw) {
-        status.textContent = 'Cole o UID:token ou o JSON da conta.';
-        status.className = 'error';
-        return;
+    function findAccounts(v, out = []) {
+      if (!v || typeof v !== 'object') return out;
+      if (!Array.isArray(v) && (K_UID in v || K_PWD in v)) {
+        out.push({ uid: String(v[K_UID] ?? '').trim(), token: String(v[K_PWD] ?? '').trim() });
+        return out;
       }
+      for (const child of Object.values(v)) findAccounts(child, out);
+      return out;
+    }
 
-      // Procura os campos Garena mesmo se o conteúdo vier como fragmento
-      // ou JSON incompleto; depois sempre monta o JSON no formato correto.
-      const findGarenaFields = (value) => {
-        if (!value || typeof value !== 'object') return null;
-        if (Object.prototype.hasOwnProperty.call(value, 'com.garena.msdk.guest_uid') ||
-            Object.prototype.hasOwnProperty.call(value, 'com.garena.msdk.guest_password')) {
-          return {
-            uid: String(value['com.garena.msdk.guest_uid'] ?? '').trim(),
-            token: String(value['com.garena.msdk.guest_password'] ?? '').trim()
-          };
+    function readField(text, key) {
+      const re = new RegExp(`["']?${key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}["']?\\s*:\\s*["']?([^"'\\s,}]+)`, 'i');
+      return text.match(re)?.[1] ?? '';
+    }
+
+    function parseChunk(raw) {
+      const text = raw.trim().replace(/^[,\s]+|[,\s]+$/g, '');
+      if (!text) return [];
+      const tries = /^[\[{]/.test(text) ? [text] : [text, `{${text}}`];
+      for (const item of tries) {
+        const attempts = [item];
+        if (/,\s*$/.test(item)) attempts.push(item.replace(/,\s*$/, ''));
+        for (const attempt of attempts) {
+          try {
+            const found = findAccounts(JSON.parse(attempt));
+            if (found.length) return found;
+          } catch (_) { /* tenta a próxima forma */ }
         }
-        for (const child of Object.values(value)) {
-          const found = findGarenaFields(child);
-          if (found && (found.uid || found.token)) return found;
+      }
+      const uid = readField(text, K_UID), token = readField(text, K_PWD);
+      if (uid || token) return [{ uid, token }];
+      const i = text.indexOf(':');
+      if (i > 0 && i === text.lastIndexOf(':') && !/[{}\[\]"]/.test(text))
+        return [{ uid: text.slice(0, i).trim(), token: text.slice(i + 1).trim() }];
+      return [];
+    }
+
+    function splitChunks(src) {
+      const out = [];
+      let cur = '', line = 1, mode = '', depth = 0, str = false, esc = false;
+      const reset = () => { cur = ''; mode = ''; depth = 0; str = false; esc = false; };
+      const flush = () => { if (cur.trim()) out.push({ text: cur.trim(), line }); reset(); };
+      const scan = (s) => {
+        for (const c of s) {
+          if (str) {
+            if (esc) esc = false;
+            else if (c === '\\') esc = true;
+            else if (c === '"') str = false;
+          } else if (c === '"') str = true;
+          else if (c === '{' || c === '[') depth++;
+          else if (c === '}' || c === ']') depth = Math.max(0, depth - 1);
         }
-        return null;
       };
-
-      let extracted = null;
-      // Aceita JSON completo, fragmento sem chaves externas e campos com
-      // aspas ausentes/irregulares (comum ao copiar trechos de arquivos).
-      for (const candidate of [raw, `{${raw}}`]) {
-        try {
-          extracted = findGarenaFields(JSON.parse(candidate));
-          if (extracted && (extracted.uid || extracted.token)) break;
-        } catch (_) { /* tenta a próxima forma */ }
-      }
-
-      if (!extracted || (!extracted.uid && !extracted.token)) {
-        const readField = (key) => {
-          const escapedKey = key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-          const pattern = new RegExp(`(?:[\"']?${escapedKey}[\"']?)\\s*:\\s*[\"']?([^\"'\\s,}]+)`, 'i');
-          return raw.match(pattern)?.[1] ?? '';
-        };
-        const foundUid = readField('com.garena.msdk.guest_uid');
-        const foundToken = readField('com.garena.msdk.guest_password');
-        if (foundUid || foundToken) extracted = { uid: foundUid, token: foundToken };
-      }
-
-      if (extracted && extracted.uid && extracted.token) {
-        uid = extracted.uid;
-        token = extracted.token;
-      } else {
-        // Também aceita UID:token simples.
-        const separator = raw.indexOf(':');
-        if (separator > 0 && separator === raw.lastIndexOf(':')) {
-          uid = raw.slice(0, separator).trim();
-          token = raw.slice(separator + 1).trim();
-        } else {
-          status.textContent = 'Não encontrei os dois campos. Cole UID:token ou um trecho contendo com.garena.msdk.guest_uid e com.garena.msdk.guest_password.';
-          status.className = 'error';
+      const both = (s) => s.includes(K_UID) && s.includes(K_PWD);
+      const consume = (s, n) => {
+        if (!s) {
+          if (mode === 'frag') flush();
+          else if (mode === 'json') cur += '\n';
           return;
         }
-      }
+        if (mode === 'frag') {
+          if (/^[\[{]/.test(s) || both(cur)) { flush(); consume(s, n); return; }
+          cur += '\n' + s;
+          if (both(cur)) flush();
+          return;
+        }
+        if (mode === 'json') {
+          cur += '\n' + s;
+          scan(s);
+          if (!depth) flush();
+          return;
+        }
+        if (/^[\[{]/.test(s)) {
+          mode = 'json'; line = n; cur = s;
+          scan(s);
+          if (!depth) flush();
+          return;
+        }
+        if (s.includes(K_UID) || s.includes(K_PWD)) {
+          mode = 'frag'; line = n; cur = s;
+          if (both(s)) flush();
+          return;
+        }
+        out.push({ text: s, line: n });
+      };
+      src.replace(/\r\n?/g, '\n').split('\n').forEach((l, i) => consume(l.trim(), i + 1));
+      flush();
+      return out;
+    }
 
-      if (!/^\d+$/.test(uid) || !/^[A-Za-z0-9]+$/.test(token)) {
-        status.textContent = 'Confira os dados: o UID deve conter apenas números e o token apenas letras e números.';
-        status.className = 'error';
-        return;
-      }
-
-      const guest = {
-        guest_account_info: {
-          'com.garena.msdk.guest_uid': uid,
-          'com.garena.msdk.guest_password': token
+    function collect(src) {
+      const res = { accounts: [], duplicates: 0, conflicts: [], invalid: [], chunks: 0 };
+      const seen = new Map();
+      const add = (found, line) => {
+        for (const item of found) {
+          const uid = String(item.uid ?? '').trim(), token = String(item.token ?? '').trim();
+          if (!uid || !token) {
+            res.invalid.push({ line, reason: !uid && !token ? 'não encontrei UID nem password' : !uid ? 'faltou o UID' : 'faltou o password' });
+            continue;
+          }
+          if (!/^\d+$/.test(uid)) { res.invalid.push({ line, reason: 'UID inválido (apenas números)' }); continue; }
+          if (!/^[A-Za-z0-9]+$/.test(token)) { res.invalid.push({ line, reason: 'password inválido (apenas letras e números)' }); continue; }
+          if (seen.has(uid)) {
+            if (seen.get(uid) === token) res.duplicates++;
+            else res.conflicts.push({ line, uid });
+            continue;
+          }
+          seen.set(uid, token);
+          res.accounts.push({ uid, token });
         }
       };
+      const clean = src.trim();
+      if (!clean) return res;
+      const tryJson = (t) => {
+        try { const f = findAccounts(JSON.parse(t)); return f.length ? f : null; } catch (_) { return null; }
+      };
+      const whole = tryJson(clean) || tryJson(`{${clean}}`);
+      if (whole) { res.chunks = 1; add(whole, 1); return res; }
+      const chunks = splitChunks(clean);
+      res.chunks = chunks.length;
+      for (const ch of chunks) {
+        const found = parseChunk(ch.text);
+        if (!found.length) res.invalid.push({ line: ch.line, reason: 'não encontrei UID e password' });
+        else add(found, ch.line);
+      }
+      return res;
+    }
 
-      button.disabled = true;
-      button.textContent = 'Preparando arquivo...';
+    function issueLines(res) {
+      const out = [];
+      if (res.duplicates) out.push(`Repetidas ignoradas: ${res.duplicates} (mesmo UID e password).`);
+      if (res.conflicts.length) {
+        const s = res.conflicts.slice(0, 5).map(c => `linha ${c.line} (UID ${c.uid})`).join(', ');
+        out.push(`UID repetido com password diferente (mantido o primeiro): ${s}${res.conflicts.length > 5 ? ` e mais ${res.conflicts.length - 5}` : ''}.`);
+      }
+      if (res.invalid.length) {
+        const s = res.invalid.slice(0, 5).map(i => `linha ${i.line}: ${i.reason}`).join('; ');
+        out.push(`Linhas inválidas ignoradas: ${res.invalid.length} (${s}${res.invalid.length > 5 ? `; e mais ${res.invalid.length - 5}` : ''}).`);
+      }
+      return out;
+    }
 
+    function summaryText(res) {
+      const lines = ['Contas Guest geradas', `Total de contas diferentes: ${res.accounts.length}`, ''];
+      res.accounts.forEach((a, i) => lines.push(`${i + 1}. UID ${a.uid} -> ${a.uid}/guest100067.dat`));
+      const issues = issueLines(res);
+      if (issues.length) lines.push('', ...issues);
+      return lines.join('\r\n') + '\r\n';
+    }
+
+    function multiStatus(res, mode) {
+      const acc = res.accounts;
+      const lines = [`Pronto! ${acc.length} ${acc.length === 1 ? 'conta diferente identificada' : 'contas diferentes identificadas'}.`];
+      lines.push(mode === 'combined' ? 'Arquivo: contas_guest.zip (uma pasta por UID + contas.txt)' : 'Arquivos baixados:', '');
+      acc.slice(0, 25).forEach((a, i) => lines.push(`${i + 1}. UID ${a.uid} -> ${mode === 'combined' ? `${a.uid}/guest100067.dat` : `conta_${a.uid}.zip (guest100067.dat)`}`));
+      if (acc.length > 25) lines.push(`... e mais ${acc.length - 25} contas.`);
+      const issues = issueLines(res);
+      if (mode === 'separate' && acc.length > 1) issues.push('Se o navegador bloquear os downloads, permita "baixar vários arquivos" para esta página.');
+      if (issues.length) lines.push('', ...issues);
+      return lines.join('\n');
+    }
+
+    // ZIP sem bibliotecas externas, com um ou vários arquivos.
+    function makeZip(files) {
+      const enc = new TextEncoder();
+      const u16 = n => [n & 255, (n >>> 8) & 255];
+      const u32 = n => [n & 255, (n >>> 8) & 255, (n >>> 16) & 255, (n >>> 24) & 255];
+      const local = [], central = [];
+      let offset = 0;
+      for (const f of files) {
+        const name = enc.encode(f.name), data = f.data;
+        let crc = 0xffffffff;
+        for (const b of data) { crc ^= b; for (let k = 0; k < 8; k++) crc = (crc >>> 1) ^ ((crc & 1) ? 0xedb88320 : 0); }
+        crc = (crc ^ 0xffffffff) >>> 0;
+        const lh = new Uint8Array([
+          ...u32(0x04034b50), ...u16(20), ...u16(0), ...u16(0), ...u16(0), ...u16(0),
+          ...u32(crc), ...u32(data.length), ...u32(data.length), ...u16(name.length), ...u16(0)
+        ]);
+        local.push(lh, name, data);
+        central.push(new Uint8Array([
+          ...u32(0x02014b50), ...u16(20), ...u16(20), ...u16(0), ...u16(0), ...u16(0), ...u16(0),
+          ...u32(crc), ...u32(data.length), ...u32(data.length), ...u16(name.length), ...u16(0),
+          ...u16(0), ...u16(0), ...u16(0), ...u32(0), ...u32(offset)
+        ]), name);
+        offset += 30 + name.length + data.length;
+      }
+      const csize = central.reduce((s, p) => s + p.length, 0);
+      const end = new Uint8Array([
+        ...u32(0x06054b50), ...u16(0), ...u16(0), ...u16(files.length), ...u16(files.length),
+        ...u32(csize), ...u32(offset), ...u16(0)
+      ]);
+      return new Blob([...local, ...central, end], { type: 'application/zip' });
+    }
+
+    function download(blob, name) {
+      const url = URL.createObjectURL(blob), a = document.createElement('a');
+      a.href = url; a.download = name;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 30000);
+    }
+
+    function syncUi() {
+      const multi = multiMode.checked;
+      multiOptions.hidden = !multi;
+      guestDataLabel.textContent = multi ? 'Contas (uma por linha — JSON ou UID:token)' : 'UID:token ou JSON';
+      input.placeholder = multi
+        ? '{"guest_account_info":{"com.garena.msdk.guest_uid":"4446037425","com.garena.msdk.guest_password":"..."}}\n{"guest_account_info":{"com.garena.msdk.guest_uid":"4636028487","com.garena.msdk.guest_password":"..."}}'
+        : 'Ex.: 4423692390:SEU_TOKEN_AQUI';
+      guestHint.textContent = multi
+        ? 'Cada linha é uma conta diferente. Repetidas (mesmo UID e password) são ignoradas; contas com UID diferente são geradas separadamente e organizadas.'
+        : 'Aceita UID:token, JSON completo ou trecho com os campos Garena. Mesmo se o JSON estiver incompleto, tenta localizar UID e token e organizar automaticamente.';
+      if (!button.disabled) button.textContent = multi ? 'Gerar arquivos das contas' : 'Gerar e baixar ZIP';
+    }
+    multiMode.addEventListener('change', syncUi);
+    syncUi();
+
+    button.addEventListener('click', async () => {
+      status.textContent = ''; status.className = '';
+      const fail = (msg) => { status.textContent = msg; status.className = 'error'; };
+      const raw = input.value.trim(), isMulti = multiMode.checked;
+      if (!raw) return fail(isMulti ? 'Cole uma conta por linha (JSON ou UID:token).' : 'Cole o UID:token ou o JSON da conta.');
+
+      const res = collect(raw);
+      if (!isMulti) {
+        if (res.chunks > 1 || res.accounts.length > 1 || res.duplicates || res.conflicts.length)
+          return fail('Encontrei mais de uma conta no texto. Marque a opção "Várias contas (uma por linha)" para gerar cada uma separadamente e organizadas.');
+        if (!res.accounts.length) {
+          const p = res.invalid[0];
+          return fail(!p || /faltou|não encontrei UID nem/.test(p.reason)
+            ? 'Não encontrei os dois campos. Cole UID:token ou um trecho contendo com.garena.msdk.guest_uid e com.garena.msdk.guest_password.'
+            : 'Confira os dados: o UID deve conter apenas números e o token apenas letras e números.');
+        }
+      } else if (!res.accounts.length) {
+        return fail(['Não encontrei nenhuma conta válida para gerar.', ...issueLines(res)].join('\n'));
+      }
+
+      const mode = document.querySelector('input[name="multiOutput"]:checked')?.value || 'combined';
+      const enc = new TextEncoder();
+      const guestData = (a) => enc.encode(JSON.stringify({ guest_account_info: { [K_UID]: a.uid, [K_PWD]: a.token } }));
+
+      button.disabled = true; multiMode.disabled = true; button.textContent = 'Preparando arquivo...';
       try {
-        // Cria um ZIP sem bibliotecas externas, para funcionar também offline.
-        const filename = new TextEncoder().encode('guest100067.dat');
-        const fileData = new TextEncoder().encode(JSON.stringify(guest));
-        const crc32 = (bytes) => {
-          let crc = 0xffffffff;
-          for (const byte of bytes) {
-            crc ^= byte;
-            for (let bit = 0; bit < 8; bit++) {
-              crc = (crc >>> 1) ^ ((crc & 1) ? 0xedb88320 : 0);
-            }
+        if (!isMulti) {
+          download(makeZip([{ name: 'guest100067.dat', data: guestData(res.accounts[0]) }]), 'conta.zip');
+          status.textContent = 'Pronto! O arquivo conta.zip contém guest100067.dat.';
+        } else if (mode === 'combined') {
+          const files = res.accounts.map(a => ({ name: `${a.uid}/guest100067.dat`, data: guestData(a) }));
+          files.push({ name: 'contas.txt', data: enc.encode(summaryText(res)) });
+          download(makeZip(files), 'contas_guest.zip');
+          status.textContent = multiStatus(res, mode);
+        } else {
+          for (let i = 0; i < res.accounts.length; i++) {
+            const a = res.accounts[i];
+            download(makeZip([{ name: 'guest100067.dat', data: guestData(a) }]), `conta_${a.uid}.zip`);
+            if (i < res.accounts.length - 1) await wait(300);
           }
-          return (crc ^ 0xffffffff) >>> 0;
-        };
-        const crc = crc32(fileData);
-        const u16 = (n) => [n & 255, (n >>> 8) & 255];
-        const u32 = (n) => [n & 255, (n >>> 8) & 255, (n >>> 16) & 255, (n >>> 24) & 255];
-        const localHeader = new Uint8Array([
-          ...u32(0x04034b50), ...u16(20), ...u16(0), ...u16(0),
-          ...u16(0), ...u16(0), ...u32(crc), ...u32(fileData.length),
-          ...u32(fileData.length), ...u16(filename.length), ...u16(0)
-        ]);
-        const centralHeader = new Uint8Array([
-          ...u32(0x02014b50), ...u16(20), ...u16(20), ...u16(0), ...u16(0),
-          ...u16(0), ...u16(0), ...u32(crc), ...u32(fileData.length),
-          ...u32(fileData.length), ...u16(filename.length), ...u16(0),
-          ...u16(0), ...u16(0), ...u16(0), ...u32(0), ...u32(0)
-        ]);
-        const centralOffset = localHeader.length + filename.length + fileData.length;
-        const endRecord = new Uint8Array([
-          ...u32(0x06054b50), ...u16(0), ...u16(0), ...u16(1), ...u16(1),
-          ...u32(centralHeader.length + filename.length), ...u32(centralOffset), ...u16(0)
-        ]);
-        const blob = new Blob([
-          localHeader, filename, fileData,
-          centralHeader, filename, endRecord
-        ], { type: 'application/zip' });
-        const url = URL.createObjectURL(blob);
-        const link = document.createElement('a');
-        link.href = url;
-        link.download = 'conta.zip';
-        document.body.appendChild(link);
-        link.click();
-        link.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
-
-        status.textContent = 'Pronto! O arquivo conta.zip contém guest100067.dat.';
+          status.textContent = multiStatus(res, mode);
+        }
         status.className = 'success';
-      } catch (error) {
-        status.textContent = 'Ocorreu um erro ao criar o ZIP. Tente novamente.';
-        status.className = 'error';
+      } catch (_) {
+        fail('Ocorreu um erro ao criar o ZIP. Tente novamente.');
       } finally {
-        button.disabled = false;
-        button.textContent = 'Gerar e baixar ZIP';
+        button.disabled = false; multiMode.disabled = false;
+        syncUi();
       }
     });
   </script>
