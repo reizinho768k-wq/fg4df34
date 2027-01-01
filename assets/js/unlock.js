@@ -8,6 +8,7 @@ import {
   dayKey, hostOf, sanitizeUrl, copyText, shareUrl, confetti, setLoading
 } from "./ui.js";
 import { actionMeta, actionLabel, actionSeconds } from "./actions.js";
+import { mountAds, injectGlobalAds } from "./ads.js";
 
 const root = $("#unlockRoot");
 const shareTop = $("#shareTop");
@@ -56,6 +57,8 @@ async function boot() {
 
     applyTheme();
     bindShare();
+    mountAds({ preview });
+    injectGlobalAds({ preview });
     if (!link.active && !preview) {
       renderPaused();
       return;
@@ -234,49 +237,45 @@ function renderContent() {
   const pct = total ? Math.round((completed / total) * 100) : 0;
   const allDone = total > 0 && completed >= total;
 
+  const owner = {
+    name: link.ownerName || "Criador SubNess",
+    handle: link.ownerHandle || "criador",
+    avatar: link.ownerAvatar || ""
+  };
+
   root.innerHTML = `
-    <div class="unlock-screen">
+    <div class="unlock-screen ux-screen">
       ${previewRibbon()}
-      <article class="unlock-card ${preview ? "preview" : ""}">
-        ${creatorHead()}
-        <span class="uc-kicker">
-          <span class="dot ${allDone ? "" : "pulse"}"></span>
-          ${allDone ? "TUDO PRONTO PARA LIBERAR" : (link.mode === "protected" ? "CÓDIGO VERIFICADO · FALTAM AS AÇÕES" : "DESBLOQUEIE O CONTEÚDO")}
-        </span>
-        <h1 class="uc-title">${escapeHtml(link.title || "Conteúdo exclusivo")}</h1>
-        <p class="uc-desc">${escapeHtml(link.description || "Complete as ações abaixo para liberar o endereço final. Leva menos de um minuto.")}</p>
+      <header class="ux-head">
+        <div class="ux-by">
+          <span class="ux-by-avatar">${avatarHTML(owner, 26, "ring")}</span>
+          <span>por <b>@${escapeHtml(owner.handle)}</b></span>
+          <span class="ux-verified">${icon("checkCircle", 11)} verificado</span>
+        </div>
+        <h1 class="ux-title">${escapeHtml(link.title || "Conteúdo exclusivo")}</h1>
+        <p class="ux-desc">${escapeHtml(link.description || "Complete as tarefas abaixo para liberar o link. Leva menos de um minuto.")}</p>
+      </header>
 
-        <div class="uc-meta">
-          <span class="pill ${link.mode === "protected" ? "gold" : link.mode === "anti" ? "purple" : "blue"}">${icon(link.mode === "protected" ? "key" : link.mode === "anti" ? "shieldCheck" : "globe", 12)} ${escapeHtml(modeLabel())}</span>
-          ${link.security !== false ? `<span class="pill green">${icon("shieldCheck", 12)} Anti-burla ativo</span>` : `<span class="pill muted">${icon("info", 12)} Verificação simples</span>`}
-          <span class="pill">${icon("layers", 12)} ${total} ação${total === 1 ? "" : "ões"}</span>
+      <article class="unlock-card ux-card ${preview ? "preview" : ""}">
+        <div class="ux-progress">
+          <div class="ux-progress-top">
+            <span class="ux-progress-label">Progresso</span>
+            <span class="ux-progress-count"><b id="actionProgressLabel">${completed}/${total}</b><i id="actionProgressPct">· ${pct}%</i></span>
+          </div>
+          <div class="ux-bar"><span id="actionProgressBar" style="width:${pct}%"></span></div>
         </div>
 
-        ${statsRow()}
-
-        <div class="ua-progress">
-          <div class="uap-top"><b>Progresso do desbloqueio</b><span><i id="actionProgressPct">${pct}%</i> · <i id="actionProgressLabel">${completed}/${total}</i></span></div>
-          <div class="progress"><span id="actionProgressBar" style="width:${pct}%"></span></div>
-        </div>
-
-        <div class="ua-section-title">
-          <h3>${icon("mousePointer", 14)} Ações necessárias</h3>
-          <span>Abra e aguarde a verificação</span>
-        </div>
-        <div class="ua-list" id="actionList">
+        <div class="ux-tasks" id="actionList">
           ${actions.length ? actions.map((action, i) => actionRow(action, i)).join("") : `<div class="notice warn">${icon("alert", 16)}<div>Este link ainda não tem ações configuradas. Peça ao criador para revisar.</div></div>`}
         </div>
 
-        <div class="ua-cta">
-          <button class="btn ${allDone ? "btn-primary" : "btn-ghost"} btn-block btn-lg" id="unlockBtn" type="button" ${allDone ? "" : "disabled"}>
-            ${allDone ? `${icon("lock", 18)} ${escapeHtml(link.buttonLabel || "Desbloquear conteúdo")}` : `${icon("clock", 18)} Complete as ações (${completed}/${total})`}
-          </button>
-          <div class="ua-hint">${icon("shieldCheck", 10)} ${allDone ? "Tudo concluído. Clique para revelar o destino." : "O destino só aparece depois de concluir todas as ações."}</div>
-        </div>
+        <button class="ux-btn ${allDone ? "is-ready" : ""}" id="unlockBtn" type="button" ${allDone ? "" : "disabled"}>
+          ${allDone ? `${icon("unlock", 17)} <span>${escapeHtml(link.buttonLabel || "Desbloquear conteúdo")}</span>` : `${icon("lock", 16)} <span>Complete as tarefas (${completed}/${total})</span>`}
+        </button>
 
         ${destinationCard(allDone)}
       </article>
-      <div class="ul-footer-note">${icon("lock", 11)} Conexão verificada · nenhum dado sensível é solicitado.</div>
+      <div class="ul-footer-note">${icon("shieldCheck", 11)} Protegido pela SubNess · nenhum dado sensível é solicitado.</div>
     </div>`;
 
   if (!alreadyUnlocked) trackView();
@@ -284,53 +283,21 @@ function renderContent() {
   lastAllDone = allDone;
 }
 
-function creatorHead() {
-  const owner = {
-    name: link.ownerName || "Criador SubNess",
-    handle: link.ownerHandle || "criador",
-    avatar: link.ownerAvatar || ""
-  };
-  return `
-    <div class="uc-head">
-      <div class="uc-avatar">${avatarHTML(owner, 44, "ring")}<span class="online-dot"></span></div>
-      <div class="uc-info">
-        <b>${escapeHtml(owner.name)}</b>
-        <span>@${escapeHtml(owner.handle)} · criador SubNess</span>
-        <div class="uc-badges">
-          <span class="tag ${link.mode === "protected" ? "gold" : "blue"}">${escapeHtml(modeLabel())}</span>
-          <span class="uc-verified">${icon("checkCircle", 10)} verificado</span>
-        </div>
-      </div>
-    </div>`;
-}
-
-function modeLabel() {
-  return link.mode === "protected" ? "Código + ações" : link.mode === "anti" ? "Anti-burla+" : "Link direto";
-}
-
-function statsRow() {
-  return `
-    <div class="uc-stats">
-      <div class="uc-stat"><span class="us-ic">${icon("eye", 13)}</span><div><b data-stat-views>${formatNumber(link.views)}</b><span>visitas</span></div></div>
-      <div class="uc-stat"><span class="us-ic">${icon("lock", 13)}</span><div><b data-stat-unlocks>${formatNumber(link.unlocks)}</b><span>desbloqueios</span></div></div>
-      <div class="uc-stat"><span class="us-ic">${icon("layers", 13)}</span><div><b>${(link.actions || []).length}</b><span>ações</span></div></div>
-    </div>`;
-}
-
 function actionRow(action, i) {
   const meta = actionMeta(action.type);
   const isDone = done.has(i);
   const seconds = actionSeconds(action);
+  const label = actionLabel(action.type, action.label);
   return `
-    <div class="ua-item ${isDone ? "done" : ""}" data-index="${i}" style="--ac:${meta.color}">
-      <span class="ua-ic">${icon(meta.icon, 18)}</span>
-      <div class="ua-info">
-        <b>${escapeHtml(actionLabel(action.type, action.label))}</b>
-        <small>${icon("clock", 10)} ${seconds}s de verificação · ${escapeHtml(meta.platform)}</small>
-        <div class="ua-status">${isDone ? `${icon("checkCircle", 11)} Concluído` : ""}</div>
+    <div class="ux-task ${isDone ? "done" : ""}" data-index="${i}" style="--ac:${meta.color}">
+      <span class="ux-task-ic">${icon(meta.icon, 17)}</span>
+      <div class="ux-task-info">
+        <b>${escapeHtml(label)}</b>
+        <small>${escapeHtml(meta.platform)} <i>·</i> ${seconds}s</small>
+        <div class="ux-status"></div>
       </div>
-      <button class="ua-btn" type="button" data-open="${i}" ${isDone ? "hidden" : ""}>${icon("external", 13)} Abrir</button>
-      <span class="ua-check">${icon("check", 14)}</span>
+      <button class="ux-task-btn" type="button" data-open="${i}" ${isDone ? "hidden" : ""} aria-label="Abrir ${escapeHtml(label)}">${icon("external", 13)} <span>Abrir</span></button>
+      <span class="ux-task-check">${icon("check", 15)}</span>
     </div>`;
 }
 
@@ -353,10 +320,11 @@ function destinationCard(allDone) {
   }
   return `
     <div class="destination-card ${allDone ? "pulse" : ""}" id="destinationCard">
-      <div class="dc-lock">${icon(allDone ? "unlock" : "lock", 19)}</div>
-      <b>${allDone ? "Destino pronto para ser revelado" : "Destino bloqueado"}</b>
-      <p>${allDone ? "Clique no botão acima para abrir o endereço final." : "Conclua as ações para revelar o endereço final."}</p>
-      <div class="dc-mask">••••••••••••••••</div>
+      <span class="dc-lock">${icon(allDone ? "unlock" : "lock", 15)}</span>
+      <div class="dc-lock-text">
+        <b>${allDone ? "Destino pronto" : "Destino bloqueado"}</b>
+        <span>${allDone ? "Clique no botão acima para revelar o link." : "Complete as tarefas para revelar o link."}</span>
+      </div>
     </div>`;
 }
 
@@ -375,7 +343,7 @@ function updateProgress(showToast = true) {
   const bar = $("#actionProgressBar");
   if (bar) bar.style.width = `${pct}%`;
   const pctEl = $("#actionProgressPct");
-  if (pctEl) pctEl.textContent = `${pct}%`;
+  if (pctEl) pctEl.textContent = `· ${pct}%`;
   const label = $("#actionProgressLabel");
   if (label) label.textContent = `${completed}/${total}`;
 
@@ -383,13 +351,13 @@ function updateProgress(showToast = true) {
   if (btn) {
     if (allDone) {
       btn.disabled = false;
-      btn.className = "btn btn-primary btn-block btn-lg";
-      btn.innerHTML = `${icon("lock", 18)} ${escapeHtml(link.buttonLabel || "Desbloquear conteúdo")}`;
+      btn.classList.add("is-ready");
+      btn.innerHTML = `${icon("unlock", 17)} <span>${escapeHtml(link.buttonLabel || "Desbloquear conteúdo")}</span>`;
       btn.onclick = unlockDestination;
     } else {
       btn.disabled = true;
-      btn.className = "btn btn-ghost btn-block btn-lg";
-      btn.innerHTML = `${icon("clock", 18)} Complete as ações (${completed}/${total})`;
+      btn.classList.remove("is-ready");
+      btn.innerHTML = `${icon("lock", 16)} <span>Complete as tarefas (${completed}/${total})</span>`;
       btn.onclick = null;
     }
   }
@@ -397,12 +365,12 @@ function updateProgress(showToast = true) {
   const card = $("#destinationCard");
   if (card && !unlocked) {
     card.classList.toggle("pulse", allDone);
-    const b = card.querySelector("b");
-    const p = card.querySelector("p");
+    const b = card.querySelector(".dc-lock-text b");
+    const p = card.querySelector(".dc-lock-text span");
     const lock = card.querySelector(".dc-lock");
-    if (b) b.textContent = allDone ? "Destino pronto para ser revelado" : "Destino bloqueado";
-    if (p) p.textContent = allDone ? "Clique no botão acima para abrir o endereço final." : "Conclua as ações para revelar o endereço final.";
-    if (lock) lock.innerHTML = icon(allDone ? "unlock" : "lock", 19);
+    if (b) b.textContent = allDone ? "Destino pronto" : "Destino bloqueado";
+    if (p) p.textContent = allDone ? "Clique no botão acima para revelar o link." : "Complete as tarefas para revelar o link.";
+    if (lock) lock.innerHTML = icon(allDone ? "unlock" : "lock", 15);
   }
 
   if (allDone && !lastAllDone && showToast) {
@@ -423,10 +391,10 @@ function startVerify(index) {
     return;
   }
 
-  const row = document.querySelector(`.ua-item[data-index="${index}"]`);
+  const row = document.querySelector(`.ux-task[data-index="${index}"]`);
   if (!row) return;
-  const btn = row.querySelector(".ua-btn");
-  const status = row.querySelector(".ua-status");
+  const btn = row.querySelector(".ux-task-btn");
+  const status = row.querySelector(".ux-status");
   const meta = actionMeta(action.type);
   const duration = link.security === false ? 2 : actionSeconds(action);
 
@@ -440,7 +408,7 @@ function startVerify(index) {
   verifying.add(index);
   row.classList.add("verifying");
   if (btn) btn.disabled = true;
-  if (status) status.innerHTML = `${icon("external", 11)} Verificando ${escapeHtml(meta.platform)}...`;
+  if (status) status.innerHTML = `${icon("external", 11)} Verificando ${escapeHtml(meta.platform)}…`;
 
   const started = Date.now();
   const timer = setInterval(() => {
@@ -463,14 +431,14 @@ function completeAction(index) {
   done.add(index);
   saveProgress();
 
-  const row = document.querySelector(`.ua-item[data-index="${index}"]`);
+  const row = document.querySelector(`.ux-task[data-index="${index}"]`);
   if (row) {
     row.classList.remove("verifying");
     row.classList.add("done");
     row.style.removeProperty("--vp");
-    const status = row.querySelector(".ua-status");
+    const status = row.querySelector(".ux-status");
     if (status) status.innerHTML = `${icon("checkCircle", 11)} Concluído`;
-    row.querySelector(".ua-btn")?.remove();
+    row.querySelector(".ux-task-btn")?.remove();
   }
 
   updateProgress(true);

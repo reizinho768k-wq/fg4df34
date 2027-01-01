@@ -1552,7 +1552,7 @@ function build(THREE, ctx) {
       jab: { shRX: -1.66, shRZ: -0.04, elRX: -0.06, twist: -0.3, leanX: 0.2, hipRX: 0.2, hipLX: -0.26, bob: 0.01 },
       cross: { shLX: -1.66, shLZ: 0.04, elLX: -0.06, twist: 0.34, leanX: 0.22, hipRX: 0.24, hipLX: -0.3, bob: 0.01 },
       hook: { shRX: -1.4, shRZ: -0.6, elRX: -1.35, twist: -0.52, leanX: 0.16, hipLX: -0.3, hipRX: 0.16 },
-      uppercut: { shLX: -2.15, shLZ: 0.12, elLX: -0.5, twist: 0.28, leanX: -0.14, bob: 0.1, kneeLX: 0.1, kneeRX: 0.08 },
+      uppercut: { shLX: -1.72, shLZ: 0.16, elLX: -0.34, twist: 0.3, leanX: -0.16, bob: 0.06, kneeLX: 0.1, kneeRX: 0.08 },
       body: { shRX: -0.75, shRZ: -0.15, elRX: -0.85, twist: -0.42, leanX: 0.34, bob: -0.1, kneeLX: 0.42, kneeRX: 0.4 },
       kick: { hipRX: -1.22, kneeRX: -0.02, hipLX: 0.12, leanX: -0.24, bob: 0.02, shLX: -1.45, shRX: -1.35, twist: 0.15 }
     };
