@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>SubNess — Transforme cada link em crescimento</title>
   <meta name="description" content="Crie links bloqueados com ações no YouTube, Instagram, TikTok, Discord e mais. Anti-burla, rankings semanais e arena de criadores.">
-  <meta name="theme-color" content="#04070f">
+  <meta name="theme-color" content="#070b0e">
   <meta property="og:title" content="SubNess — Transforme cada link em crescimento">
   <meta property="og:description" content="Links bloqueados com ações sociais, anti-burla e ranking semanal com batalha pelo topo.">
   <meta property="og:type" content="website">
@@ -16,6 +16,8 @@
   <link rel="stylesheet" href="assets/css/theme.css">
   <link rel="stylesheet" href="assets/css/arena.css">
   <link rel="stylesheet" href="assets/css/landing.css">
+  <link rel="stylesheet" href="assets/css/chat.css">
+  <link rel="stylesheet" href="assets/css/polish.css">
 </head>
 <body class="landing">
   <div class="landing-bg" aria-hidden="true">
@@ -91,10 +93,10 @@
 
           <div class="hero-proof">
             <div class="avatars" aria-hidden="true">
-              <span class="avatar" style="--size:28px;background:linear-gradient(135deg,#ff6b8b,#7c4dff)">KL</span>
-              <span class="avatar" style="--size:28px;background:linear-gradient(135deg,#2f80ff,#2ee6a8)">SF</span>
-              <span class="avatar" style="--size:28px;background:linear-gradient(135deg,#ffc43d,#ff7a2e);color:#2a1900">BX</span>
-              <span class="avatar" style="--size:28px;background:linear-gradient(135deg,#7c4dff,#2f80ff)">+</span>
+              <span class="avatar" style="--size:28px;background:linear-gradient(135deg,#ff8d6f,#d69a45)">KL</span>
+              <span class="avatar" style="--size:28px;background:linear-gradient(135deg,#17b897,#4be0a6)">SF</span>
+              <span class="avatar" style="--size:28px;background:linear-gradient(135deg,#f4c35a,#ff9d5c);color:#2a1900">BX</span>
+              <span class="avatar" style="--size:28px;background:linear-gradient(135deg,#d69a45,#17b897)">+</span>
             </div>
             <div class="proof-txt"><b data-stat="creators">0</b> criadores já estão construindo suas comunidades.</div>
           </div>
@@ -183,18 +185,73 @@
       </div>
     </section>
 
-    <!-- ================= PLATAFORMAS ================= -->
-    <div class="platform-strip">
-      <div class="container platform-inner">
-        <span class="pl-label">Ações em todas as redes</span>
-        <span class="pl-item yt"><span data-icon="youtube" data-size="18"></span> YouTube</span>
-        <span class="pl-item ig"><span data-icon="instagram" data-size="18"></span> Instagram</span>
-        <span class="pl-item tt"><span data-icon="tiktok" data-size="18"></span> TikTok</span>
-        <span class="pl-item dc"><span data-icon="discord" data-size="18"></span> Discord</span>
-        <span class="pl-item tg"><span data-icon="telegram" data-size="18"></span> Telegram</span>
-        <span class="pl-item tw"><span data-icon="twitter" data-size="18"></span> X / Twitter</span>
+    <!-- ================= PROVA SOCIAL ================= -->
+    <section class="proof-band" id="proofBand" aria-label="Números da comunidade SubNess">
+      <div class="container">
+        <div class="proof-strip reveal" id="proofStrip" data-mode="marketing">
+          <div class="proof-cell pc-creators">
+            <span class="pc-ic"><span data-icon="users" data-size="21"></span></span>
+            <div class="pc-body">
+              <strong data-landing-stat="creators">899K+</strong>
+              <span>Active Creators</span>
+            </div>
+            <span class="pc-glow" aria-hidden="true"></span>
+          </div>
+          <div class="proof-cell pc-followers">
+            <span class="pc-ic"><span data-icon="heart" data-size="21"></span></span>
+            <div class="pc-body">
+              <strong data-landing-stat="followers">521M+</strong>
+              <span>Followers Gained</span>
+            </div>
+            <span class="pc-glow" aria-hidden="true"></span>
+          </div>
+          <div class="proof-cell pc-uptime">
+            <span class="pc-ic"><span data-icon="activity" data-size="21"></span></span>
+            <div class="pc-body">
+              <strong data-landing-stat="uptime">99.9%</strong>
+              <span>Uptime</span>
+            </div>
+            <span class="pc-glow" aria-hidden="true"></span>
+          </div>
+        </div>
+        <div class="proof-mode-note" id="proofModeNote" hidden>
+          <span class="dot pulse"></span> Exibindo números reais atualizados em tempo real pela comunidade SubNess.
+        </div>
       </div>
-    </div>
+    </section>
+
+    <!-- ================= PLATAFORMAS ================= -->
+    <section class="platform-band" aria-label="Plataformas suportadas">
+      <div class="container">
+        <div class="pb-head reveal">
+          <span class="pl-label">Ações em todas as redes</span>
+          <span class="pb-hint"><span class="dot pulse"></span> 16 tipos de ação · 20+ plataformas</span>
+        </div>
+        <div class="platform-chips" id="platformChips">
+          <span class="plat-chip" style="--pc:#ff4d5c" data-chip><span data-icon="youtube" data-size="17"></span> Youtube</span>
+          <span class="plat-chip" style="--pc:#39c8d6" data-chip><span data-icon="telegram" data-size="17"></span> Telegram</span>
+          <span class="plat-chip" style="--pc:#4be0a6" data-chip><span data-icon="whatsapp" data-size="17"></span> Whatsapp</span>
+          <span class="plat-chip" style="--pc:#e8e4da" data-chip><span data-icon="twitter" data-size="16"></span> Twitter</span>
+          <span class="plat-chip" style="--pc:#ff6f9f" data-chip><span data-icon="instagram" data-size="17"></span> Instagram</span>
+          <span class="plat-chip" style="--pc:#67f0e6" data-chip><span data-icon="tiktok" data-size="17"></span> Tiktok</span>
+          <span class="plat-chip" style="--pc:#8996ff" data-chip><span data-icon="discord" data-size="17"></span> Discord</span>
+          <span class="plat-chip" style="--pc:#b48cff" data-chip><span data-icon="twitch" data-size="17"></span> Twitch</span>
+          <span class="plat-chip" style="--pc:#ff7a59" data-chip><span data-icon="roblox" data-size="17"></span> Roblox</span>
+          <span class="plat-chip" style="--pc:#53fc18" data-chip><span data-icon="kick" data-size="17"></span> Kick</span>
+          <span class="plat-chip" style="--pc:#4d9bff" data-chip><span data-icon="facebook" data-size="17"></span> Facebook</span>
+          <span class="plat-chip" style="--pc:#4cc9ff" data-chip><span data-icon="onlyfans" data-size="17"></span> Onlyfans</span>
+          <span class="plat-chip" style="--pc:#ffe14d" data-chip><span data-icon="snapchat" data-size="17"></span> Snapchat</span>
+          <span class="plat-chip" style="--pc:#ff6a3d" data-chip><span data-icon="reddit" data-size="17"></span> Reddit</span>
+          <span class="plat-chip" style="--pc:#58a6ff" data-chip><span data-icon="linkedin" data-size="17"></span> Linkedin</span>
+          <span class="plat-chip" style="--pc:#ff5c6c" data-chip><span data-icon="pinterest" data-size="17"></span> Pinterest</span>
+          <span class="plat-chip" style="--pc:#7de3cd" data-chip><span data-icon="appstore" data-size="17"></span> Appstore</span>
+          <span class="plat-chip" style="--pc:#8df0cf" data-chip><span data-icon="googleplay" data-size="17"></span> Googleplay</span>
+          <span class="plat-chip" style="--pc:#ffa64d" data-chip><span data-icon="soundcloud" data-size="17"></span> Soundcloud</span>
+          <span class="plat-chip" style="--pc:#4be0a6" data-chip><span data-icon="spotify" data-size="17"></span> Spotify</span>
+          <span class="plat-chip" style="--pc:#d69a45" data-chip><span data-icon="globe" data-size="17"></span> Other</span>
+        </div>
+      </div>
+    </section>
 
     <!-- ================= COMO FUNCIONA ================= -->
     <section class="section" id="como">
@@ -249,7 +306,7 @@
             <div class="tpl-bg" style="background-image:url('assets/img/fundo-2.jpg')"></div>
             <span class="tpl-tag">Mais usado</span>
             <div class="tpl-content">
-              <span class="tpl-emblem" style="color:#ff5b6d"><span data-icon="youtube" data-size="16"></span></span>
+              <span class="tpl-emblem" style="color:#ff8d6f"><span data-icon="youtube" data-size="16"></span></span>
               <h3>YouTube Pro</h3>
               <div class="tpl-pills">
                 <span class="tpl-pill"><span data-icon="youtube" data-size="9"></span> Inscrever no canal</span>
@@ -262,7 +319,7 @@
             <div class="tpl-bg" style="background-image:url('assets/img/fundo-4.jpg')"></div>
             <span class="tpl-tag">Gamers</span>
             <div class="tpl-content">
-              <span class="tpl-emblem" style="color:#b49aff"><span data-icon="gamepad" data-size="16"></span></span>
+              <span class="tpl-emblem" style="color:#f0c37a"><span data-icon="gamepad" data-size="16"></span></span>
               <h3>Gamer Neon</h3>
               <div class="tpl-pills">
                 <span class="tpl-pill"><span data-icon="youtube" data-size="9"></span> Inscrever no canal</span>
@@ -288,7 +345,7 @@
             <div class="tpl-bg" style="background-image:url('assets/img/fundo-5.jpg')"></div>
             <span class="tpl-tag">Premium</span>
             <div class="tpl-content">
-              <span class="tpl-emblem" style="color:#ffd77a"><span data-icon="crown" data-size="16"></span></span>
+              <span class="tpl-emblem" style="color:#ffdf9a"><span data-icon="crown" data-size="16"></span></span>
               <h3>Samurai Gold</h3>
               <div class="tpl-pills">
                 <span class="tpl-pill"><span data-icon="youtube" data-size="9"></span> Inscrever no canal</span>
@@ -301,7 +358,7 @@
             <div class="tpl-bg" style="background-image:url('assets/img/fundo-6.jpg')"></div>
             <span class="tpl-tag">Redes sociais</span>
             <div class="tpl-content">
-              <span class="tpl-emblem" style="color:#ff9b8a"><span data-icon="instagram" data-size="16"></span></span>
+              <span class="tpl-emblem" style="color:#ff9d5c"><span data-icon="instagram" data-size="16"></span></span>
               <h3>Influencer</h3>
               <div class="tpl-pills">
                 <span class="tpl-pill"><span data-icon="instagram" data-size="9"></span> Seguir no Instagram</span>
@@ -320,7 +377,7 @@
         <div class="section-head">
           <div class="sh-copy">
             <span class="eyebrow"><span data-icon="trophy" data-size="13"></span> Comunidade SubNess</span>
-            <h2>Ranking <span style="color:#ffc43d">semanal</span></h2>
+            <h2>Ranking <span style="color:#f4c35a">semanal</span></h2>
             <p class="section-sub">Quem transforma visitas em conexões. Os destaques dos últimos 7 dias, com números reais da comunidade — e a arena onde o Top 1 luta pelo cinturão.</p>
           </div>
           <span class="rank-week"><span class="dot pulse"></span> Últimos 7 dias</span>
@@ -371,7 +428,7 @@
           <span class="eyebrow"><span data-icon="info" data-size="13"></span> Tire suas dúvidas</span>
           <h2 style="margin-top:12px">Perguntas frequentes</h2>
           <p class="section-sub">Tudo o que você precisa saber antes de criar seu primeiro link bloqueado. Se faltar algo, fale com a gente.</p>
-          <a class="btn btn-ghost mt-3" href="mailto:suporte@subness.app"><span data-icon="mail" data-size="16"></span> Falar com o suporte</a>
+          <button class="btn btn-ghost mt-3" type="button" data-open-support><span data-icon="chat" data-size="16"></span> Falar com o suporte</button>
         </div>
         <div class="faq-list">
           <div class="faq-item open">
@@ -433,7 +490,7 @@
           <a href="inicio.html#ranking">Arena</a>
           <a href="#faq">Como funciona</a>
           <a href="adm24.html">Administração</a>
-          <a href="mailto:suporte@subness.app">Suporte</a>
+          <a href="#" data-open-support>Suporte</a>
         </div>
         <div class="foot-col">
           <h4>Legal</h4>
@@ -444,11 +501,17 @@
         </div>
       </div>
       <div class="foot-bottom">
-        <span>© <span id="year">2026</span> SubNess. Todos os direitos reservados.</span>
-        <span class="fb-links"><span>Feito com Firebase</span><span>v1.0</span><span class="pill green" style="height:20px;font-size:9px"><span class="dot"></span> Online</span></span>
+        <span class="foot-copy">© 2026 SubNess</span>
+        <span class="fb-links"><span>Feito com Firebase</span><span>v2.0</span><span class="pill green" style="height:20px;font-size:9px"><span class="dot"></span> Online</span></span>
       </div>
     </div>
   </footer>
+
+  <!-- Suporte flutuante -->
+  <button class="support-fab" type="button" data-open-support aria-label="Abrir suporte">
+    <span class="sf-ic"><span data-icon="chat" data-size="19"></span><i class="sf-dot"></i></span>
+    <span class="sf-txt"><b>Suporte</b><small>Fale com a administração</small></span>
+  </button>
 
   <!-- Termos -->
   <div class="modal-root" id="termsModal" hidden>

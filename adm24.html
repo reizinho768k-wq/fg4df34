@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Admin — SubNess</title>
   <meta name="robots" content="noindex, nofollow">
-  <meta name="theme-color" content="#04070f">
+  <meta name="theme-color" content="#070b0e">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -14,6 +14,8 @@
   <link rel="stylesheet" href="assets/css/arena.css">
   <link rel="stylesheet" href="assets/css/app.css">
   <link rel="stylesheet" href="assets/css/admin.css">
+  <link rel="stylesheet" href="assets/css/admin-chat.css">
+  <link rel="stylesheet" href="assets/css/polish.css">
 </head>
 <body class="app-body admin-body">
 
@@ -81,6 +83,7 @@
         <div class="ag-foot">
           <span><span data-icon="database" data-size="11"></span> Firebase Realtime Database</span>
           <a href="index.html"><span data-icon="arrowLeft" data-size="11"></span> Voltar ao site</a>
+          <span class="ag-copy">© 2026 SubNess</span>
         </div>
       </form>
 
@@ -111,6 +114,7 @@
         <button class="sb-item" data-view="links"><span data-icon="link2" data-size="18"></span> Links <span class="sb-count" id="sbLinkCount">0</span></button>
         <button class="sb-item" data-view="ranking"><span data-icon="trophy" data-size="18"></span> Ranking <span class="tag hot">HOT</span></button>
         <button class="sb-item" data-view="activity"><span data-icon="activity" data-size="18"></span> Atividade <span class="notif-dot" id="activityDot" hidden></span></button>
+        <button class="sb-item" data-view="chats"><span data-icon="chat" data-size="18"></span> Suporte <span class="sb-count danger" id="sbChatCount" hidden>0</span></button>
 
         <span class="sb-label" style="margin-top:14px">Sistema</span>
         <button class="sb-item" data-view="settings"><span data-icon="settings" data-size="18"></span> Configurações</button>
@@ -119,8 +123,8 @@
 
       <div class="sb-bottom">
         <div class="sb-plan admin-health" id="sbHealth">
-          <div class="sp-top"><span class="sp-name">Banco de dados</span><span class="sp-pill" style="color:#7df0c6;border:1px solid rgba(46,230,168,.35);background:rgba(46,230,168,.1)"><span data-icon="shieldCheck" data-size="9"></span> online</span></div>
-          <div class="progress"><span style="width:100%;background:linear-gradient(90deg,#2ee6a8,#2f80ff)"></span></div>
+          <div class="sp-top"><span class="sp-name">Banco de dados</span><span class="sp-pill" style="color:#8df0cf;border:1px solid rgba(75, 224, 166,.35);background:rgba(75, 224, 166,.1)"><span data-icon="shieldCheck" data-size="9"></span> online</span></div>
+          <div class="progress"><span style="width:100%;background:linear-gradient(90deg,#4be0a6,#17b897)"></span></div>
           <span class="sp-next" id="sbHealthText">Sincronizando dados...</span>
         </div>
 
@@ -131,6 +135,7 @@
             <div class="su-handle truncate">admin@subness.com</div>
           </div>
         </div>
+        <div class="sb-copy">© 2026 SubNess</div>
       </div>
     </aside>
 

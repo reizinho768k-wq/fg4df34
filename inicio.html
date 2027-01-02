@@ -12,6 +12,10 @@
   <link rel="stylesheet" href="assets/css/theme.css">
   <link rel="stylesheet" href="assets/css/arena.css">
   <link rel="stylesheet" href="assets/css/app.css">
+  <link rel="stylesheet" href="assets/css/biopage.css">
+  <link rel="stylesheet" href="assets/css/bio.css">
+  <link rel="stylesheet" href="assets/css/chat.css">
+  <link rel="stylesheet" href="assets/css/polish.css">
 </head>
 <body class="app-body">
   <div class="sb-overlay" id="sbOverlay"></div>
@@ -30,11 +34,13 @@
         <span class="sb-label">Principal</span>
         <button class="sb-item active" data-view="dashboard"><span data-icon="layout" data-size="18"></span> Visão geral</button>
         <button class="sb-item" data-view="links"><span data-icon="link2" data-size="18"></span> Meus links <span class="sb-count" id="sbLinkCount">0</span></button>
+        <button class="sb-item" data-view="bio"><span data-icon="seal" data-size="18"></span> Bio Link <span class="tag hot">NOVO</span></button>
         <button class="sb-item" data-view="ranking"><span data-icon="trophy" data-size="18"></span> Ranking <span class="tag hot">HOT</span></button>
         <button class="sb-item" data-view="reports"><span data-icon="chart" data-size="18"></span> Relatórios</button>
 
         <span class="sb-label" style="margin-top:14px">Conta</span>
         <button class="sb-item" data-view="profile"><span data-icon="user" data-size="18"></span> Meu perfil</button>
+        <button class="sb-item" type="button" data-support><span data-icon="chat" data-size="18"></span> Suporte <span class="tag green" style="margin-left:auto;height:17px;font-size:7px">24h</span></button>
         <a class="sb-item" href="index.html"><span data-icon="home" data-size="18"></span> Página inicial</a>
       </nav>
 
@@ -49,6 +55,7 @@
           <span class="avatar" style="--size:34px">?</span>
           <div class="grow"><div class="skeleton" style="height:10px;width:80px"></div></div>
         </div>
+        <div class="sb-copy">© 2026 SubNess</div>
       </div>
     </aside>
 
@@ -90,11 +97,27 @@
     <div class="modal-backdrop" data-close-news></div>
     <div class="modal" role="dialog" aria-modal="true" aria-labelledby="newsTitle">
       <div class="modal-head">
-        <span class="mic" style="color:#ff9bb3;background:rgba(255,61,113,.1);border-color:rgba(255,61,113,.25)"><span data-icon="sparkles" data-size="18"></span></span>
+        <span class="mic" style="color:#ffa48c;background:rgba(255, 122, 89,.1);border-color:rgba(255, 122, 89,.25)"><span data-icon="sparkles" data-size="18"></span></span>
         <div><h3 id="newsTitle">Novidades do SubNess</h3><p>Atualizações da comunidade e do painel</p></div>
         <button class="modal-close" data-close-news aria-label="Fechar"><span data-icon="close" data-size="16"></span></button>
       </div>
       <div class="modal-body">
+        <div class="news-item">
+          <span class="news-ic blue"><span data-icon="seal" data-size="18"></span></span>
+          <div>
+            <strong>Bio Link: sua página de links</strong>
+            <p>Monte sua bio com foto, selo de verificado e botões (como “Inscrever no canal”). Cada botão pode abrir um link direto ou uma página própria com contador, downloads e tutorial.</p>
+            <span class="news-date">Novo · Bio Link</span>
+          </div>
+        </div>
+        <div class="news-item">
+          <span class="news-ic pink"><span data-icon="chat" data-size="18"></span></span>
+          <div>
+            <strong>Suporte e denúncias no chat privado</strong>
+            <p>Fale direto com a administração pelo botão Suporte. Precisa denunciar um usuário ou link? Use “Denunciar usuário” no editor ou “Denunciar” na página do link protegido.</p>
+            <span class="news-date">Novo · Suporte</span>
+          </div>
+        </div>
         <div class="news-item">
           <span class="news-ic gold"><span data-icon="swords" data-size="18"></span></span>
           <div>
