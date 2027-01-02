@@ -372,7 +372,7 @@ function initArena2D(container, ranked = [], opts = {}) {
           <div class="post left"></div><div class="post right"></div>
         </div>
         <div class="fight-stage">
-          <div class="fighter a" data-fighter="a" style="--kit:#2f80ff;--kit2:#37e6ff;--skin:#e8bd96">
+          <div class="fighter a" data-fighter="a" style="--kit:#17b897;--kit2:#37e6ff;--skin:#e8bd96">
             ${fighterTag(a, 1)}
             <div class="doll-wrap">
               <div class="doll">
@@ -385,7 +385,7 @@ function initArena2D(container, ranked = [], opts = {}) {
             </div>
             <span class="f-shadow"></span>
           </div>
-          <div class="fighter b" data-fighter="b" style="--kit:#ff3d71;--kit2:#ffa02e;--skin:#d8a077">
+          <div class="fighter b" data-fighter="b" style="--kit:#ff7a59;--kit2:#ff9d5c;--skin:#d8a077">
             ${fighterTag(b, 2)}
             <div class="doll-wrap">
               <div class="doll">

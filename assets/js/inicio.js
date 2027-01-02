@@ -1,7 +1,7 @@
 // ============================================================
 // SubNess — painel do criador
 // ============================================================
-import { db, ref, get, update, remove, onValue } from "./firebase.js";
+import { db, ref, get, set, update, remove, onValue } from "./firebase.js";
 import {
   requireUser, logout, clearSession, makeSalt, hashPassword
 } from "./auth.js";
@@ -12,9 +12,13 @@ import {
   toCSV, sanitizeUrl, hostOf, initReveal
 } from "./ui.js";
 import { computeRanking, renderPodium, initArena, weekTotals, weeklyStats } from "./ranking.js";
+import { mountBioEditor } from "./bio-editor.js";
+import { bioHandleKey, normalizeHandle } from "./bio-shared.js";
+import { openSupportChat } from "./chat.js";
 
-const VIEWS = ["dashboard", "links", "ranking", "reports", "profile"];
-const CRUMBS = { dashboard: "Visão geral", links: "Meus links", ranking: "Ranking", reports: "Relatórios", profile: "Meu perfil" };
+const VIEWS = ["dashboard", "links", "bio", "ranking", "reports", "profile"];
+const CRUMBS = { dashboard: "Visão geral", links: "Meus links", bio: "Bio Link", ranking: "Ranking", reports: "Relatórios", profile: "Meu perfil" };
+let bioCleanup = null;
 
 let user = null;
 let links = [];
@@ -106,7 +110,7 @@ function renderShell() {
         <span class="sp-name">Plano ${escapeHtml(plan.name)}</span>
         <span class="sp-pill" style="color:${plan.color};border:1px solid ${plan.color}44;background:${plan.color}14">${icon(plan.icon, 9)} ${escapeHtml(plan.name)}</span>
       </div>
-      <div class="progress"><span style="width:${plan.progress}%;background:linear-gradient(90deg,${plan.color},#7c4dff)"></span></div>
+      <div class="progress"><span style="width:${plan.progress}%;background:linear-gradient(90deg,${plan.color},#d69a45)"></span></div>
       <span class="sp-next">${next ? `${formatNumber(plan.toNext)} desbloqueios para ${next.name}` : 'Nível máximo alcançado'}</span>`;
   }
 
@@ -142,6 +146,14 @@ function bindNav() {
     }
     const logoutBtn = e.target.closest("[data-logout]");
     if (logoutBtn) askLogout();
+    const supportBtn = e.target.closest("[data-support]");
+    if (supportBtn) {
+      toggleSidebar(false);
+      openSupportChat({ user }).catch((err) => {
+        console.error("Suporte:", err);
+        toast("Suporte indisponível", "Tente novamente em instantes.", "error");
+      });
+    }
   });
 
   el.sbToggle?.addEventListener("click", () => toggleSidebar(true));
@@ -163,6 +175,7 @@ function toggleSidebar(open) {
 
 function navigate(v, push = true) {
   if (!VIEWS.includes(v)) v = "dashboard";
+  if (bioCleanup) { bioCleanup(); bioCleanup = null; }
   view = v;
   if (arena) { arena.destroy(); arena = null; }
   if (push && location.hash !== `#${v}`) history.replaceState(null, "", `#${v}`);
@@ -178,6 +191,10 @@ function renderView(animate = true) {
   const root = el.appView;
   switch (view) {
     case "links": root.innerHTML = viewLinks(); bindLinksView(); break;
+    case "bio":
+      if (bioCleanup) { bioCleanup(); bioCleanup = null; }
+      bioCleanup = mountBioEditor(root, user);
+      break;
     case "ranking": root.innerHTML = viewRankingSkeleton(); renderRanking(); break;
     case "reports": root.innerHTML = viewReports(); bindReports(); break;
     case "profile": root.innerHTML = viewProfile(); bindProfile(); break;
@@ -295,7 +312,7 @@ function viewDashboard() {
         </div>
         <div class="level-progress">
           <div class="level-labels"><span>Progresso para ${plan.next ? plan.next.name : 'o topo'}</span><b>${plan.progress}%</b></div>
-          <div class="progress"><span style="width:${plan.progress}%;background:linear-gradient(90deg,${plan.color},#7c4dff)"></span></div>
+          <div class="progress"><span style="width:${plan.progress}%;background:linear-gradient(90deg,${plan.color},#d69a45)"></span></div>
           <div class="level-note">${icon(plan.next ? 'bolt' : 'crown', 12)} ${plan.next ? `Faltam ${formatNumber(plan.toNext)} desbloqueios para o próximo nível` : 'Você chegou ao nível Diamante. Lendário!'}</div>
         </div>
       </section>
@@ -306,6 +323,7 @@ function viewDashboard() {
         </div>
         <div class="quick-grid">
           <a class="quick-item" href="etapa.html"><span class="qi">${icon('plus', 15)}</span><span>Criar link<small>Editor completo</small></span></a>
+          <button class="quick-item" data-nav="bio"><span class="qi">${icon('seal', 15)}</span><span>Bio Link<small>Links e páginas</small></span></button>
           <button class="quick-item" data-nav="ranking"><span class="qi">${icon('swords', 15)}</span><span>Batalha pelo topo<small>Assistir arena</small></span></button>
           <button class="quick-item" data-nav="reports"><span class="qi">${icon('chart', 15)}</span><span>Baixar relatório<small>CSV e PDF</small></span></button>
           <button class="quick-item" data-nav="profile"><span class="qi">${icon('user', 15)}</span><span>Editar perfil<small>Avatar e bio</small></span></button>
@@ -327,7 +345,7 @@ function renderChart() {
   const max = Math.max(1, ...days.map((d) => Math.max(totals[d].views, totals[d].unlocks)));
   const has = days.some((d) => totals[d].views || totals[d].unlocks);
   if (!has) {
-    return `<div class="chart-empty"><div><div style="font-size:12px;color:#8d9cba">Ainda sem movimento esta semana</div><div style="font-size:10px;margin-top:4px">Compartilhe seu link para começar a ver dados aqui.</div></div></div>`;
+    return `<div class="chart-empty"><div><div style="font-size:12px;color:#9bb0ac">Ainda sem movimento esta semana</div><div style="font-size:10px;margin-top:4px">Compartilhe seu link para começar a ver dados aqui.</div></div></div>`;
   }
   const today = dayKey();
   return `<div class="bar-chart">${days.map((d) => {
@@ -564,7 +582,7 @@ function viewRankingSkeleton() {
     <div class="view-head">
       <div>
         <span class="eyebrow">${icon('trophy', 12)} Comunidade SubNess</span>
-        <h1>Ranking <span style="color:#ffc43d">semanal</span></h1>
+        <h1>Ranking <span style="color:#f4c35a">semanal</span></h1>
         <p class="view-sub">Quem transforma visitas em conexões. Os destaques do período e a arena onde o Top 1 defende o cinturão.</p>
       </div>
       <div class="view-actions">
@@ -604,7 +622,7 @@ async function renderRanking(force = false) {
       <div class="view-head">
         <div>
           <span class="eyebrow">${icon('trophy', 12)} Comunidade SubNess</span>
-          <h1>Ranking <span style="color:#ffc43d">${rankingDays === 7 ? 'semanal' : 'do mês'}</span></h1>
+          <h1>Ranking <span style="color:#f4c35a">${rankingDays === 7 ? 'semanal' : 'do mês'}</span></h1>
           <p class="view-sub">Quem transforma visitas em conexões. Os destaques ${weekLabel} e a arena onde o Top 1 defende o cinturão.</p>
         </div>
         <div class="view-actions">
@@ -662,9 +680,9 @@ async function renderRanking(force = false) {
         <section class="panel-box">
           <div class="pb-head"><div><h3>${icon('chart', 15)} Como subir</h3><p>Dicas rápidas para ganhar posições</p></div></div>
           <div class="tl-list">
-            <div class="tl-row"><span class="tl-thumb" style="background:linear-gradient(135deg,#2f80ff,#7c4dff)">${icon('share', 15)}</span><div class="tl-info"><div class="tl-title">Compartilhe em horário de pico</div><div class="tl-sub">Mais visitas = mais chance de desbloqueio.</div></div></div>
-            <div class="tl-row"><span class="tl-thumb" style="background:linear-gradient(135deg,#ff3d71,#ff9d2e)">${icon('youtube', 15)}</span><div class="tl-info"><div class="tl-title">Use ações de uma única plataforma</div><div class="tl-sub">Fluxos curtos convertem melhor no YouTube.</div></div></div>
-            <div class="tl-row"><span class="tl-thumb" style="background:linear-gradient(135deg,#2ee6a8,#2f80ff)">${icon('refresh', 15)}</span><div class="tl-info"><div class="tl-title">Atualize o vídeo em destaque</div><div class="tl-sub">No editor, ative "vídeo novo automático".</div></div></div>
+            <div class="tl-row"><span class="tl-thumb" style="background:linear-gradient(135deg,#17b897,#d69a45)">${icon('share', 15)}</span><div class="tl-info"><div class="tl-title">Compartilhe em horário de pico</div><div class="tl-sub">Mais visitas = mais chance de desbloqueio.</div></div></div>
+            <div class="tl-row"><span class="tl-thumb" style="background:linear-gradient(135deg,#ff7a59,#ff9d5c)">${icon('youtube', 15)}</span><div class="tl-info"><div class="tl-title">Use ações de uma única plataforma</div><div class="tl-sub">Fluxos curtos convertem melhor no YouTube.</div></div></div>
+            <div class="tl-row"><span class="tl-thumb" style="background:linear-gradient(135deg,#4be0a6,#17b897)">${icon('refresh', 15)}</span><div class="tl-info"><div class="tl-title">Atualize o vídeo em destaque</div><div class="tl-sub">No editor, ative "vídeo novo automático".</div></div></div>
           </div>
         </section>
       </div>`;
@@ -761,7 +779,7 @@ function viewReports() {
               <td><span class="tag ${l.active === false ? 'gray' : 'green'}">${l.active === false ? 'Pausado' : 'Ativo'}</span></td>
               <td class="num">${formatNumber(l.views)}</td>
               <td class="num">${formatNumber(l.unlocks)}</td>
-              <td class="num" style="color:#6ee9c0">${pct(l.unlocks, l.views)}%</td>
+              <td class="num" style="color:#8df0cf">${pct(l.unlocks, l.views)}%</td>
               <td class="dim">${formatDate(l.createdAt)}</td>
               <td><div class="actions"><button class="btn-icon" data-rank-open="${l.id}" title="Abrir">${icon('external', 13)}</button></div></td>
             </tr>`).join('')}</tbody>
@@ -819,7 +837,7 @@ function viewProfile() {
         <div class="pc-plan"><span class="pill" style="color:${plan.color};border-color:${plan.color}44;background:${plan.color}12">${icon(plan.icon, 11)} ${plan.name}</span></div>
         <div class="pc-progress">
           <div class="pp-lbl"><span>${plan.next ? `${formatNumber(plan.toNext)} unlocks para ${plan.next.name}` : 'Nível máximo'}</span><b>${plan.progress}%</b></div>
-          <div class="progress"><span style="width:${plan.progress}%;background:linear-gradient(90deg,${plan.color},#7c4dff)"></span></div>
+          <div class="progress"><span style="width:${plan.progress}%;background:linear-gradient(90deg,${plan.color},#d69a45)"></span></div>
         </div>
         <p class="pc-note">Seu jeito de criar começa com sua identidade. A foto e o nome aparecem no ranking e nos links.</p>
         <div class="pc-stats">
@@ -893,8 +911,37 @@ function bindProfile() {
       }
 
       const avatar = pendingAvatar || "";
+      const prevHandle = normalizeHandle(user.handle);
       await update(ref(db, `users/${user.uid}`), { name, handle: rawHandle, bio, avatar, updatedAt: Date.now() });
       user = { ...user, name, handle: rawHandle, bio, avatar };
+
+      // criador trocou o @: mantém a Bio Link publicada apontando para o novo handle
+      if (rawHandle !== prevHandle) {
+        try {
+          const bioSnap = await get(ref(db, `bios/${user.uid}`));
+          if (bioSnap.exists()) {
+            const newKey = bioHandleKey(rawHandle);
+            const idxSnap = await get(ref(db, `bioHandles/${newKey}`));
+            const ownerUid = idxSnap.exists() ? String(idxSnap.val() || "") : "";
+            // índice de outro uid sem usuário correspondente é órfão e pode ser refeito
+            const owner = ownerUid && ownerUid !== user.uid ? (usersCache || []).find((u) => u.uid === ownerUid) : null;
+            if (!ownerUid || ownerUid === user.uid || !owner) {
+              await update(ref(db, `bios/${user.uid}`), { handle: rawHandle, updatedAt: Date.now() });
+              await set(ref(db, `bioHandles/${newKey}`), user.uid);
+              if (prevHandle) {
+                const oldKey = bioHandleKey(prevHandle);
+                const oldSnap = await get(ref(db, `bioHandles/${oldKey}`));
+                if (oldSnap.exists() && String(oldSnap.val() || "") === user.uid) {
+                  await remove(ref(db, `bioHandles/${oldKey}`));
+                }
+              }
+            }
+          }
+        } catch (errBio) {
+          console.warn("Sincronizar @ da Bio:", errBio);
+        }
+      }
+
       const mine = links;
       await Promise.all(mine.map((l) => update(ref(db, `links/${l.id}`), {
         ownerName: name,

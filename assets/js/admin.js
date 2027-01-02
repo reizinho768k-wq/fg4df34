@@ -2,28 +2,34 @@
 // SubNess — painel administrativo (adm24.html)
 // ============================================================
 import {
-  db, ref, get, set, update, remove, onValue, query, orderByKey, limitToLast, firebaseConfig
+  db, ref, get, set, update, remove, push, onValue, query, orderByKey, limitToLast, firebaseConfig
 } from "./firebase.js";
 import {
   getAdminSession, setAdminSession, clearAdminSession,
   hashPassword, makeSalt, emailKey, validEmail, DEFAULT_ADMIN
 } from "./auth.js";
 import {
-  $, $$, icon, hydrateIcons, toast, reportError, escapeHtml, avatarHTML,
+  $, $$, icon, hydrateIcons, toast, reportError, escapeHtml, avatarHTML, compact,
   formatNumber, pct, dayKey, lastDays, shortDay, timeAgo, formatDate, formatDateTime,
   planFor, copyText, absoluteLink, confirmDialog, setLoading, downloadFile, toCSV,
   sanitizeUrl, hostOf, initReveal
 } from "./ui.js";
 import { computeRanking, renderPodium, initArena, weekTotals, weeklyStats } from "./ranking.js";
+import { bioHandleKey, normalizeHandle } from "./bio-shared.js";
 
-const VIEWS = ["dashboard", "users", "links", "ranking", "activity", "settings"];
+const VIEWS = ["dashboard", "users", "links", "ranking", "activity", "chats", "settings"];
 const CRUMBS = {
   dashboard: "Visão geral",
   users: "Usuários",
   links: "Links",
   ranking: "Ranking & Arena",
   activity: "Atividade",
+  chats: "Suporte & denúncias",
   settings: "Configurações"
+};
+const DEFAULT_LANDING = {
+  useRealStats: false,
+  marketing: { creators: "899K+", followers: "521M+", uptime: "99.9%" }
 };
 const MODE_LABEL = { url: "Link direto", anti: "Anti-burla+", protected: "Protegido" };
 
@@ -34,7 +40,15 @@ const state = {
   users: [],
   links: [],
   events: [],
-  loaded: { users: false, links: false, events: false },
+  chats: [],
+  landing: { ...DEFAULT_LANDING, marketing: { ...DEFAULT_LANDING.marketing } },
+  activeChat: "",
+  chatMessages: [],
+  chatFilter: "all",
+  chatMsgUnsub: null,
+  chatSending: false,
+  landingDirty: false,
+  loaded: { users: false, links: false, events: false, chats: false },
   ready: false,
   panelReady: false,
   dataStarted: false,
@@ -307,13 +321,41 @@ function startData() {
     },
     (err) => reportError("Falha ao ouvir eventos", err)
   ));
+
+  state.unsubs.push(onValue(ref(db, "chats"), (snap) => {
+    state.chats = toArray(snap.val())
+      .map(({ messages, ...meta }) => meta)
+      .sort((a, b) => (Number(b.updatedAt) || Number(b.createdAt) || 0) - (Number(a.updatedAt) || Number(a.createdAt) || 0));
+    state.loaded.chats = true;
+    if (state.activeChat && !state.chats.some((c) => c.id === state.activeChat)) closeAdminChat();
+    onSnapshot();
+  }, (err) => reportError("Falha ao ouvir conversas", err)));
+
+  state.unsubs.push(onValue(ref(db, "config/landing"), (snap) => {
+    state.landing = normalizeLandingConfig(snap.val());
+    refreshLandingCard();
+  }, (err) => console.warn("Config landing:", err)));
 }
 
 function stopData() {
   state.unsubs.forEach((fn) => { try { fn(); } catch { /* noop */ } });
   state.unsubs = [];
+  closeAdminChat();
   state.dataStarted = false;
-  state.loaded = { users: false, links: false, events: false };
+  state.loaded = { users: false, links: false, events: false, chats: false };
+}
+
+function normalizeLandingConfig(raw) {
+  const cfg = raw && typeof raw === "object" ? raw : {};
+  const mk = cfg.marketing && typeof cfg.marketing === "object" ? cfg.marketing : {};
+  return {
+    useRealStats: Boolean(cfg.useRealStats),
+    marketing: {
+      creators: String(mk.creators || DEFAULT_LANDING.marketing.creators).slice(0, 16),
+      followers: String(mk.followers || DEFAULT_LANDING.marketing.followers).slice(0, 16),
+      uptime: String(mk.uptime || DEFAULT_LANDING.marketing.uptime).slice(0, 16)
+    }
+  };
 }
 
 function toArray(value) {
@@ -324,7 +366,7 @@ function toArray(value) {
 }
 
 function allLoaded() {
-  return state.loaded.users && state.loaded.links && state.loaded.events;
+  return state.loaded.users && state.loaded.links && state.loaded.events && state.loaded.chats;
 }
 
 function onSnapshot() {
@@ -344,6 +386,10 @@ function onSnapshot() {
     const summary = $("#activitySummary");
     if (summary) summary.innerHTML = activitySummaryHTML();
     refreshEventFeed();
+  } else if (state.view === "chats") {
+    refreshChatLive();
+  } else if (state.view === "settings") {
+    refreshLandingCard();
   }
 }
 
@@ -353,6 +399,12 @@ function updateSidebarCounts() {
   const linkCount = $("#sbLinkCount");
   if (userCount) userCount.textContent = String(creators);
   if (linkCount) linkCount.textContent = String(state.links.length);
+  const chatCount = $("#sbChatCount");
+  if (chatCount) {
+    const pending = state.chats.filter((c) => c.unreadAdmin || c.needsAdmin).length;
+    chatCount.textContent = String(pending);
+    chatCount.hidden = pending === 0;
+  }
 
   state.lastSync = Date.now();
   const health = $("#sbHealthText");
@@ -371,15 +423,22 @@ async function refreshData(showToast = true) {
   const btn = $("#refreshBtn");
   setLoading(btn, true, "Atualizando...");
   try {
-    const [uSnap, lSnap, eSnap] = await Promise.all([
+    const [uSnap, lSnap, eSnap, cSnap, lcSnap] = await Promise.all([
       get(ref(db, "users")),
       get(ref(db, "links")),
-      get(query(ref(db, "events"), orderByKey(), limitToLast(300)))
+      get(query(ref(db, "events"), orderByKey(), limitToLast(300))),
+      get(ref(db, "chats")),
+      get(ref(db, "config/landing"))
     ]);
     state.users = toArray(uSnap.val());
     state.links = toArray(lSnap.val());
     state.events = toArray(eSnap.val()).sort((a, b) => (Number(b.at) || 0) - (Number(a.at) || 0));
-    state.loaded = { users: true, links: true, events: true };
+    state.chats = toArray(cSnap.val())
+      .map(({ messages, ...meta }) => meta)
+      .sort((a, b) => (Number(b.updatedAt) || Number(b.createdAt) || 0) - (Number(a.updatedAt) || Number(a.createdAt) || 0));
+    state.landing = normalizeLandingConfig(lcSnap.val());
+    if (state.activeChat && !state.chats.some((c) => c.id === state.activeChat)) closeAdminChat();
+    state.loaded = { users: true, links: true, events: true, chats: true };
     state.ready = true;
     updateSidebarCounts();
 
@@ -412,8 +471,14 @@ function bindShell() {
 
   document.addEventListener("click", onDocumentClick);
   document.addEventListener("input", onDocumentInput);
+  document.addEventListener("change", onDocumentChange);
+  document.addEventListener("submit", onDocumentSubmit);
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") toggleSidebar(false);
+    if (e.key === "Enter" && !e.shiftKey && e.target?.id === "adminChatInput") {
+      e.preventDefault();
+      sendAdminReply();
+    }
   });
   window.addEventListener("hashchange", () => {
     if (!state.panelReady) return;
@@ -483,6 +548,10 @@ function renderView(animate = true) {
       return;
     case "activity":
       root.innerHTML = viewActivity();
+      break;
+    case "chats":
+      root.innerHTML = viewChats();
+      bindChats();
       break;
     case "settings":
       root.innerHTML = viewSettings();
@@ -612,6 +681,28 @@ async function onDocumentClick(e) {
   if (linkDel) {
     const l = state.links.find((x) => x.id === linkDel.dataset.linkDel);
     if (l) await deleteLink(l);
+    return;
+  }
+
+  const saveLanding = e.target.closest("[data-save-landing]");
+  if (saveLanding) {
+    saveLandingStats(saveLanding);
+    return;
+  }
+
+  const chatOpen = e.target.closest("[data-chat-open]");
+  if (chatOpen) {
+    openAdminChat(chatOpen.dataset.chatOpen);
+    return;
+  }
+  if (e.target.closest("[data-chat-back]")) {
+    closeAdminChat();
+    return;
+  }
+  const chatFilter = e.target.closest("[data-chat-filter]");
+  if (chatFilter) {
+    state.chatFilter = chatFilter.dataset.chatFilter;
+    renderView(false);
   }
 }
 
@@ -626,6 +717,26 @@ function onDocumentInput(e) {
   } else if (t.id === "eventSearch") {
     state.eventQuery = t.value;
     refreshEventFeed();
+  } else if (t.id === "adminChatInput") {
+    t.style.height = "auto";
+    t.style.height = `${Math.min(140, Math.max(44, t.scrollHeight))}px`;
+  } else if (t.id === "landingCreators" || t.id === "landingFollowers" || t.id === "landingUptime") {
+    state.landingDirty = true;
+    updateLandingPreview();
+  }
+}
+
+function onDocumentChange(e) {
+  if (e.target?.id === "landingUseReal") {
+    state.landingDirty = true;
+    updateLandingPreview();
+  }
+}
+
+function onDocumentSubmit(e) {
+  if (e.target?.id === "adminChatForm") {
+    e.preventDefault();
+    sendAdminReply();
   }
 }
 
@@ -832,7 +943,7 @@ function renderChart() {
   const max = Math.max(1, ...days.map((d) => Math.max(totals[d].views, totals[d].unlocks)));
   const has = days.some((d) => totals[d].views || totals[d].unlocks);
   if (!has) {
-    return `<div class="chart-empty"><div><div style="font-size:12px;color:#8d9cba">Ainda sem movimento esta semana</div><div style="font-size:10px;margin-top:4px">Os dados aparecem quando os links públicos recebem visitas.</div></div></div>`;
+    return `<div class="chart-empty"><div><div style="font-size:12px;color:#9bb0ac">Ainda sem movimento esta semana</div><div style="font-size:10px;margin-top:4px">Os dados aparecem quando os links públicos recebem visitas.</div></div></div>`;
   }
   const today = dayKey();
   return `<div class="bar-chart">${days.map((d) => {
@@ -983,7 +1094,7 @@ async function deleteUser(u) {
   const agg = aggregates().get(u.uid) || { links: 0 };
   const ok = await confirmDialog({
     title: "Excluir esta conta?",
-    message: `"${u.name || u.email || u.handle}" será removido junto com ${agg.links} link(s) e suas estatísticas. O histórico de eventos será mantido. Esta ação não pode ser desfeita.`,
+    message: `"${u.name || u.email || u.handle}" será removido junto com ${agg.links} link(s), a Bio Link e suas estatísticas. O histórico de eventos será mantido. Esta ação não pode ser desfeita.`,
     confirmText: "Excluir conta",
     danger: true
   });
@@ -996,6 +1107,17 @@ async function deleteUser(u) {
       ...mine.map((l) => remove(ref(db, `links/${l.id}`)).catch(() => {}))
     ];
     if (u.email) jobs.push(remove(ref(db, `usersByEmail/${emailKey(u.email)}`)).catch(() => {}));
+    jobs.push(remove(ref(db, `bios/${u.uid}`)).catch(() => {}));
+    const handle = normalizeHandle(u.handle);
+    if (handle) {
+      // remove o índice de @ só se ainda apontar para este usuário
+      const key = bioHandleKey(handle);
+      jobs.push(
+        get(ref(db, `bioHandles/${key}`))
+          .then((snap) => (snap.exists() && String(snap.val() || "") === u.uid) ? remove(ref(db, `bioHandles/${key}`)) : null)
+          .catch(() => {})
+      );
+    }
     await Promise.all(jobs);
 
     state.users = state.users.filter((x) => x.uid !== u.uid);
@@ -1171,7 +1293,7 @@ function renderRanking() {
     <div class="view-head">
       <div>
         <span class="eyebrow">${icon("trophy", 12)} Competição</span>
-        <h1>Ranking <span style="color:#ffc43d">${state.rankingDays === 7 ? "semanal" : "do mês"}</span></h1>
+        <h1>Ranking <span style="color:#f4c35a">${state.rankingDays === 7 ? "semanal" : "do mês"}</span></h1>
         <p class="view-sub">Pódio, classificação completa e a arena "Batalha pelo topo". O Top 1 sempre vence a disputa por ter mais desbloqueios no período.</p>
       </div>
       <div class="view-actions">
@@ -1416,6 +1538,407 @@ async function clearEvents() {
 }
 
 /* ============================================================
+   SUPORTE / DENÚNCIAS (CHAT PRIVADO)
+   ============================================================ */
+function viewChats() {
+  const pending = state.chats.filter((c) => c.unreadAdmin || c.needsAdmin).length;
+  const reports = state.chats.filter(isReportChat).length;
+  return `
+    <div class="view-head">
+      <div>
+        <span class="eyebrow">${icon("chat", 12)} Atendimento</span>
+        <h1>Suporte <span style="color:#7de3cd">&amp; denúncias</span></h1>
+        <p class="view-sub">Conversas privadas abertas pelo site, pelo editor e por criadores logados. Responda por aqui — a mensagem aparece na hora para o visitante.</p>
+      </div>
+      <div class="view-actions">
+        <span class="pill ${pending ? "pink" : "green"}">${icon("message", 11)} ${pending} aguardando</span>
+        <button class="btn btn-ghost btn-sm" data-refresh-admin>${icon("refresh", 14)} Atualizar</button>
+      </div>
+    </div>
+    <div class="adm-chat ${state.activeChat ? "has-active" : ""}" id="admChat">
+      <aside class="ac-pane">
+        <div class="ac-pane-head">
+          <div class="ac-filters">
+            <button type="button" class="${state.chatFilter === "all" ? "active" : ""}" data-chat-filter="all">Todas <span>${state.chats.length}</span></button>
+            <button type="button" class="${state.chatFilter === "unread" ? "active" : ""}" data-chat-filter="unread">Não lidas <span>${pending}</span></button>
+            <button type="button" class="${state.chatFilter === "report" ? "active" : ""}" data-chat-filter="report">Denúncias <span>${reports}</span></button>
+          </div>
+        </div>
+        <div class="ac-list" id="admChatList">${chatListHtml()}</div>
+      </aside>
+      <section class="ac-thread" id="admChatThread">${chatThreadHtml()}</section>
+    </div>`;
+}
+
+function isReportChat(c) {
+  return /den[uú]nci/i.test(c?.subject || "");
+}
+
+function markChatRead(id, c) {
+  if (!id) return;
+  if (c) {
+    c.unreadAdmin = false;
+    c.needsAdmin = false;
+  }
+  update(ref(db, `chats/${id}`), { unreadAdmin: false, needsAdmin: false, adminSeenAt: Date.now() }).catch(() => {});
+}
+
+function markActiveChatRead() {
+  if (!state.activeChat || state.view !== "chats") return;
+  const c = state.chats.find((x) => x.id === state.activeChat);
+  if (!c || !(c.unreadAdmin || c.needsAdmin)) return;
+  markChatRead(state.activeChat, c);
+  updateSidebarCounts();
+}
+
+function chatListHtml() {
+  let list = [...state.chats];
+  if (state.chatFilter === "unread") list = list.filter((c) => c.unreadAdmin || c.needsAdmin);
+  if (state.chatFilter === "report") list = list.filter(isReportChat);
+  if (!list.length) {
+    return `<div class="ac-empty">${icon("chat", 24)}<b>Nenhuma conversa por aqui</b><p>${state.chatFilter === "all"
+      ? "Quando alguém falar com o suporte ou denunciar um link, a conversa aparece nesta lista."
+      : "Nenhuma conversa neste filtro."}</p></div>`;
+  }
+  return list.map((c) => {
+    const name = c.name || "Visitante";
+    const unread = c.unreadAdmin || c.needsAdmin;
+    const tag = isReportChat(c)
+      ? `<span class="ac-tag report">${icon("alert", 9)} denúncia</span>`
+      : c.visitor
+        ? `<span class="ac-tag">${icon("globe", 9)} visitante</span>`
+        : `<span class="ac-tag green">${icon("user", 9)} conta</span>`;
+    return `
+      <button type="button" class="ac-item ${state.activeChat === c.id ? "active" : ""} ${unread ? "unread" : ""}" data-chat-open="${escapeHtml(c.id)}">
+        ${avatarHTML({ name, email: c.email || "" }, 38)}
+        <span class="ac-item-main">
+          <span class="ac-item-top"><b class="truncate">${escapeHtml(name)}</b><small>${escapeHtml(timeAgo(c.updatedAt || c.createdAt))}</small></span>
+          <span class="ac-item-sub truncate">${c.lastFrom === "admin" ? "Você: " : ""}${escapeHtml(c.lastMessage || c.subject || "Nova conversa")}</span>
+          <span class="ac-item-tags">${tag}${unread ? `<span class="ac-unread"><i></i> nova</span>` : ""}</span>
+        </span>
+      </button>`;
+  }).join("");
+}
+
+function chatThreadHtml() {
+  const c = state.chats.find((x) => x.id === state.activeChat);
+  if (!c) {
+    return `<div class="ac-empty thread-empty">${icon("message", 28)}<b>Selecione uma conversa</b><p>Escolha uma conversa na lista ao lado para ler as mensagens e responder. Tudo em tempo real.</p></div>`;
+  }
+  const name = c.name || "Visitante";
+  const report = isReportChat(c);
+  return `
+    <header class="ac-thread-head">
+      <button type="button" class="ac-back" data-chat-back aria-label="Voltar para a lista">${icon("arrowLeft", 16)}</button>
+      ${avatarHTML({ name, email: c.email || "" }, 40)}
+      <div class="ac-thread-id">
+        <b><span class="truncate">${escapeHtml(name)}</span> ${c.visitor ? `<span class="ac-tag">${icon("globe", 9)} visitante</span>` : `<span class="ac-tag green">${icon("user", 9)} conta</span>`}</b>
+        <span class="ac-thread-meta">${icon("mail", 11)} ${escapeHtml(c.email || "sem email")} · ${icon("smartphone", 11)} ${escapeHtml(c.phone || "sem telefone")}</span>
+      </div>
+      <span class="ac-thread-subject ${report ? "report" : ""}">${icon(report ? "alert" : "chat", 11)} ${escapeHtml(c.subject || "Suporte")}</span>
+    </header>
+    <div class="ac-msgs" id="admChatMsgs"></div>
+    <form class="ac-compose" id="adminChatForm" autocomplete="off">
+      <textarea id="adminChatInput" rows="1" maxlength="1500" placeholder="Responder para ${escapeHtml(name)}..." aria-label="Resposta"></textarea>
+      <button class="ac-send" id="adminChatSend" type="submit" title="Enviar resposta" aria-label="Enviar resposta">${icon("send", 17)}</button>
+    </form>
+    <div class="ac-thread-foot">${icon("shieldCheck", 11)} Conversa privada · o visitante recebe a resposta no mesmo chat</div>`;
+}
+
+function bindChats() {
+  markActiveChatRead();
+  const list = $("#admChatList");
+  if (list) list.innerHTML = chatListHtml();
+  if (state.activeChat) renderChatThread();
+}
+
+function refreshChatLive() {
+  if (state.view !== "chats") return;
+  const exists = state.chats.some((x) => x.id === state.activeChat);
+  if (state.activeChat && !exists) {
+    closeAdminChat();
+    return;
+  }
+  markActiveChatRead();
+  const list = $("#admChatList");
+  if (list) list.innerHTML = chatListHtml();
+  if (state.activeChat && !$("#admChatMsgs")) {
+    renderChatThread();
+  }
+}
+
+function subscribeActiveChat(id) {
+  try { state.chatMsgUnsub?.(); } catch { /* noop */ }
+  try {
+    state.chatMsgUnsub = onValue(
+      query(ref(db, `chats/${id}/messages`), limitToLast(300)),
+      (snap) => {
+        if (state.activeChat !== id) return;
+        const val = snap.val() || {};
+        state.chatMessages = Object.entries(val)
+          .map(([mid, m]) => ({ id: mid, ...(m || {}) }))
+          .sort((a, b) => (Number(a.at) || 0) - (Number(b.at) || 0));
+        renderChatMessages();
+        markActiveChatRead();
+      },
+      (err) => {
+        reportError("Falha ao ouvir mensagens", err);
+        if (state.activeChat === id) {
+          const box = $("#admChatMsgs");
+          if (box && !box.querySelector(".ac-msg")) {
+            box.innerHTML = `<div class="ac-empty">${icon("alert", 22)}<b>Não foi possível carregar as mensagens</b><p>Confira sua conexão e tente novamente.</p></div>`;
+          }
+        }
+      }
+    );
+  } catch (err) {
+    state.chatMsgUnsub = null;
+    console.warn("Chat listener:", err);
+  }
+}
+
+function openAdminChat(id) {
+  if (!id) return;
+  state.activeChat = id;
+  state.chatMessages = [];
+  const c = state.chats.find((x) => x.id === id);
+  markChatRead(id, c);
+  if (c) updateSidebarCounts();
+  subscribeActiveChat(id);
+  const wrap = $(".adm-chat");
+  if (wrap) wrap.classList.add("has-active");
+  const list = $("#admChatList");
+  if (list) list.innerHTML = chatListHtml();
+  renderChatThread();
+}
+
+function closeAdminChat() {
+  try { state.chatMsgUnsub?.(); } catch { /* noop */ }
+  state.chatMsgUnsub = null;
+  state.activeChat = "";
+  state.chatMessages = [];
+  const wrap = $(".adm-chat");
+  if (wrap) wrap.classList.remove("has-active");
+  const list = $("#admChatList");
+  if (list) list.innerHTML = chatListHtml();
+  const thread = $("#admChatThread");
+  if (thread) {
+    thread.innerHTML = chatThreadHtml();
+    hydrateIcons(thread);
+  }
+}
+
+function renderChatThread() {
+  const thread = $("#admChatThread");
+  if (!thread) return;
+  thread.innerHTML = chatThreadHtml();
+  hydrateIcons(thread);
+  renderChatMessages();
+  setTimeout(() => $("#adminChatInput")?.focus({ preventScroll: true }), 80);
+}
+
+function timeHM(ts) {
+  try {
+    return new Date(Number(ts) || Date.now()).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+  } catch { return ""; }
+}
+
+function renderChatMessages() {
+  const box = $("#admChatMsgs");
+  if (!box) return;
+  const list = state.chatMessages;
+  if (!list.length) {
+    box.innerHTML = `<div class="ac-empty">${icon("chat", 22)}<b>Nenhuma mensagem ainda</b><p>Envie a primeira resposta abaixo.</p></div>`;
+    return;
+  }
+  let lastDay = "";
+  box.innerHTML = list.map((m) => {
+    const from = m.from === "admin" ? "admin" : "user";
+    const day = dayKey(m.at);
+    const sep = day !== lastDay ? `<div class="ac-day"><span>${escapeHtml(formatDate(m.at))}</span></div>` : "";
+    lastDay = day;
+    return `${sep}
+      <div class="ac-msg ${from}">
+        <div class="ac-msg-bubble">
+          <span class="ac-msg-who">${from === "admin" ? "Você (admin)" : escapeHtml(m.name || "Visitante")}</span>
+          <span class="ac-msg-text">${escapeHtml(m.text || "")}</span>
+          <span class="ac-msg-time">${escapeHtml(timeHM(m.at))}</span>
+        </div>
+      </div>`;
+  }).join("");
+  requestAnimationFrame(() => { box.scrollTop = box.scrollHeight; });
+}
+
+async function sendAdminReply() {
+  if (state.chatSending) return;
+  const id = state.activeChat;
+  const input = $("#adminChatInput");
+  const text = String(input?.value || "").trim();
+  if (!id || !text) { input?.focus(); return; }
+  if (text.length > 1500) {
+    toast("Mensagem muito longa", "Limite de 1500 caracteres.", "warn");
+    return;
+  }
+  state.chatSending = true;
+  const btn = $("#adminChatSend");
+  if (btn) btn.disabled = true;
+  const now = Date.now();
+  try {
+    await push(ref(db, `chats/${id}/messages`), {
+      from: "admin",
+      name: state.config?.name || "Administrador",
+      text,
+      at: now
+    });
+    await update(ref(db, `chats/${id}`), {
+      lastMessage: text.slice(0, 160),
+      lastFrom: "admin",
+      updatedAt: now,
+      unreadAdmin: false,
+      needsAdmin: false,
+      adminSeenAt: now,
+      unreadUser: true
+    });
+    if (input && input.value.trim() === text) { input.value = ""; input.style.height = ""; }
+  } catch (err) {
+    reportError("Não foi possível enviar a resposta", err);
+  } finally {
+    state.chatSending = false;
+    if (btn) btn.disabled = false;
+    input?.focus();
+  }
+}
+
+/* ============================================================
+   NÚMEROS DA LANDING (prova social)
+   ============================================================ */
+function realLandingValues() {
+  const creators = state.users.filter((u) => u.role !== "admin").length;
+  const unlocks = state.links.reduce((a, l) => a + (Number(l.unlocks) || 0), 0);
+  return {
+    creators: creators > 0 ? `${compact(creators)}+` : "0",
+    followers: unlocks > 0 ? `${compact(unlocks)}+` : "0",
+    uptime: "99.9%"
+  };
+}
+
+function landingPreviewHtml(useReal, mk) {
+  const vals = useReal ? realLandingValues() : mk;
+  const creators = state.users.filter((u) => u.role !== "admin").length;
+  const unlocks = state.links.reduce((a, l) => a + (Number(l.unlocks) || 0), 0);
+  return `
+    <div class="lp-strip ${useReal ? "is-real" : ""}">
+      <div><span class="lp-ic teal">${icon("users", 15)}</span><b data-lp="creators">${escapeHtml(vals.creators)}</b><small>Active Creators</small></div>
+      <div><span class="lp-ic coral">${icon("heart", 15)}</span><b data-lp="followers">${escapeHtml(vals.followers)}</b><small>Followers Gained</small></div>
+      <div><span class="lp-ic gold">${icon("activity", 15)}</span><b data-lp="uptime">${escapeHtml(vals.uptime)}</b><small>Uptime</small></div>
+    </div>
+    <span class="lp-note">${useReal
+      ? `${icon("activity", 11)} Números reais calculados agora com ${formatNumber(creators)} criadores e ${formatNumber(unlocks)} desbloqueios.`
+      : `${icon("sparkles", 11)} Números de marketing personalizados — aparecem iguais para todos os visitantes.`}</span>`;
+}
+
+function landingCardHtml() {
+  const l = state.landing;
+  const mk = l.marketing;
+  return `
+    <section class="panel-box" id="landingStatsCard">
+      <div class="pb-head">
+        <div><h3>${icon("chart", 15)} Números da landing</h3><p>Escolha o que aparece na faixa de prova social do site.</p></div>
+        <span class="pill ${l.useRealStats ? "green" : "gold"}" id="landingModePill">${icon(l.useRealStats ? "activity" : "sparkles", 11)} ${l.useRealStats ? "números reais" : "marketing"}</span>
+      </div>
+      <label class="adm-switch-row">
+        <input type="checkbox" id="landingUseReal" ${l.useRealStats ? "checked" : ""}>
+        <span class="asr-track" aria-hidden="true"></span>
+        <span class="asr-txt"><b>Exibir números reais em vez dos números de marketing</b><small>Desligado = a landing mostra os valores personalizados abaixo. Ligado = mostra criadores e desbloqueios reais do Firebase (uptime continua 99.9%).</small></span>
+      </label>
+      <div class="landing-preview" id="landingPreview">${landingPreviewHtml(l.useRealStats, mk)}</div>
+      <div class="form-grid" style="margin-top:14px">
+        <div class="field"><label for="landingCreators">Active Creators (marketing)</label><input id="landingCreators" maxlength="16" value="${escapeHtml(mk.creators)}" placeholder="899K+"></div>
+        <div class="field"><label for="landingFollowers">Followers Gained (marketing)</label><input id="landingFollowers" maxlength="16" value="${escapeHtml(mk.followers)}" placeholder="521M+"></div>
+        <div class="field"><label for="landingUptime">Uptime (marketing)</label><input id="landingUptime" maxlength="16" value="${escapeHtml(mk.uptime)}" placeholder="99.9%"></div>
+      </div>
+      <div class="form-actions">
+        <span class="muted">A alteração aparece no site em tempo real.</span>
+        <button class="btn btn-primary" type="button" data-save-landing id="saveLandingBtn">${icon("save", 16)} Salvar números da landing</button>
+      </div>
+    </section>`;
+}
+
+function refreshLandingCard(force = false) {
+  if (state.view !== "settings") return;
+  const card = $("#landingStatsCard");
+  if (!card) return;
+  const active = document.activeElement;
+  const editing = active && /^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName) && active.type !== "checkbox" && card.contains(active);
+  if (!force && (editing || state.landingDirty)) return;
+  const html = landingCardHtml();
+  card.outerHTML = html;
+  const fresh = $("#landingStatsCard");
+  if (fresh) hydrateIcons(fresh);
+}
+
+function updateLandingPreview() {
+  const box = $("#landingPreview");
+  if (!box) return;
+  const useReal = Boolean($("#landingUseReal")?.checked);
+  const mk = {
+    creators: String($("#landingCreators")?.value || "").trim() || DEFAULT_LANDING.marketing.creators,
+    followers: String($("#landingFollowers")?.value || "").trim() || DEFAULT_LANDING.marketing.followers,
+    uptime: String($("#landingUptime")?.value || "").trim() || DEFAULT_LANDING.marketing.uptime
+  };
+  const vals = useReal ? realLandingValues() : mk;
+  ["creators", "followers", "uptime"].forEach((k) => {
+    const el = box.querySelector(`[data-lp="${k}"]`);
+    if (el) el.textContent = vals[k];
+  });
+  box.querySelector(".lp-strip")?.classList.toggle("is-real", useReal);
+  const note = box.querySelector(".lp-note");
+  if (note) {
+    note.innerHTML = useReal
+      ? `${icon("activity", 11)} Números reais calculados em tempo real.`
+      : `${icon("sparkles", 11)} Números de marketing personalizados — aparecem iguais para todos os visitantes.`;
+  }
+  const pill = $("#landingModePill");
+  if (pill) {
+    pill.className = `pill ${useReal ? "green" : "gold"}`;
+    pill.innerHTML = `${icon(useReal ? "activity" : "sparkles", 11)} ${useReal ? "números reais" : "marketing"}`;
+  }
+}
+
+async function saveLandingStats(btn) {
+  const useRealStats = Boolean($("#landingUseReal")?.checked);
+  const marketing = {
+    creators: String($("#landingCreators")?.value || "").trim().slice(0, 16) || DEFAULT_LANDING.marketing.creators,
+    followers: String($("#landingFollowers")?.value || "").trim().slice(0, 16) || DEFAULT_LANDING.marketing.followers,
+    uptime: String($("#landingUptime")?.value || "").trim().slice(0, 16) || DEFAULT_LANDING.marketing.uptime
+  };
+  const payload = { useRealStats, marketing, updatedAt: Date.now() };
+  const original = btn?.innerHTML;
+  if (btn) {
+    btn.disabled = true;
+    btn.innerHTML = `<span class="spin"></span><span>Salvando...</span>`;
+  }
+  try {
+    await set(ref(db, "config/landing"), payload);
+    state.landing = payload;
+    state.landingDirty = false;
+    toast(
+      useRealStats ? "Números reais ativados" : "Números de marketing ativados",
+      useRealStats ? "A landing agora mostra os dados reais da comunidade." : "A landing voltou a exibir os números personalizados.",
+      "success",
+      3200
+    );
+    refreshLandingCard(true);
+  } catch (err) {
+    reportError("Não foi possível salvar os números da landing", err);
+    if (btn) {
+      btn.disabled = false;
+      btn.innerHTML = original || `${icon("save", 16)} Salvar números da landing`;
+    }
+  }
+}
+
+/* ============================================================
    CONFIGURAÇÕES
    ============================================================ */
 function viewSettings() {
@@ -1454,6 +1977,8 @@ function viewSettings() {
             </div>
           </form>
         </section>
+
+        ${landingCardHtml()}
 
         <section class="panel-box danger-zone">
           <div class="pb-head"><div><h3>${icon("alert", 15)} Zona de risco</h3><p>Ações destrutivas sobre o histórico.</p></div></div>
@@ -1506,6 +2031,7 @@ function viewSettings() {
 }
 
 function bindSettings() {
+  state.landingDirty = false;
   $("#adminSettingsForm")?.addEventListener("submit", saveAdminSettings);
 }
 

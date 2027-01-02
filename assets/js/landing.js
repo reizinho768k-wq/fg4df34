@@ -1,15 +1,23 @@
 // ============================================================
 // SubNess — landing page
 // ============================================================
-import { db, ref, get } from "./firebase.js";
+import { db, ref, get, onValue } from "./firebase.js";
 import {
-  login, register, getSessionUid, getUser, clearSession, getSession
+  login, register, getSessionUid, getUser, clearSession
 } from "./auth.js";
 import {
   $, $$, icon, hydrateIcons, toast, setLoading, escapeHtml, avatarHTML,
-  formatNumber, planFor, initReveal, firstName
+  formatNumber, compact, planFor, initReveal, firstName
 } from "./ui.js";
 import { computeRanking, renderPodium, weekTotals } from "./ranking.js";
+import { openSupportChat } from "./chat.js";
+
+const DEFAULT_LANDING = {
+  useRealStats: false,
+  marketing: { creators: "899K+", followers: "521M+", uptime: "99.9%" }
+};
+
+let landingConfig = { ...DEFAULT_LANDING, marketing: { ...DEFAULT_LANDING.marketing } };
 
 const els = {
   head: $("#siteHead"),
@@ -33,13 +41,112 @@ init();
 async function init() {
   hydrateIcons();
   initReveal();
-  $("#year").textContent = new Date().getFullYear();
+  const yearEl = $("#year");
+  if (yearEl) yearEl.textContent = "2026";
   bindHeader();
   bindAuthUI();
   bindTerms();
   bindFaq();
+  bindSupport();
+  bindHeroSpotlight();
+  staggerChips();
+  watchLandingConfig();
 
   await Promise.allSettled([loadStatsAndRanking(), restoreSession()]);
+}
+
+/* ---------------- suporte (chat privado) ---------------- */
+function bindSupport() {
+  // delegação: cobre botões estáticos e qualquer botão de suporte criado dinamicamente
+  document.addEventListener("click", async (e) => {
+    const btn = e.target.closest?.("[data-open-support]");
+    if (!btn) return;
+    e.preventDefault();
+    els.mobilePanel?.classList.remove("open");
+    $("#mobileToggle")?.setAttribute("aria-expanded", "false");
+    try {
+      await openSupportChat();
+    } catch (err) {
+      console.error("Suporte:", err);
+      toast("Suporte indisponível", "Tente novamente em instantes.", "error");
+    }
+  });
+}
+
+/* ---------------- números da landing (marketing x reais) ---------------- */
+function normalizeLandingConfig(raw) {
+  const cfg = raw && typeof raw === "object" ? raw : {};
+  const mk = cfg.marketing && typeof cfg.marketing === "object" ? cfg.marketing : {};
+  return {
+    useRealStats: Boolean(cfg.useRealStats),
+    marketing: {
+      creators: String(mk.creators || DEFAULT_LANDING.marketing.creators).slice(0, 16),
+      followers: String(mk.followers || DEFAULT_LANDING.marketing.followers).slice(0, 16),
+      uptime: String(mk.uptime || DEFAULT_LANDING.marketing.uptime).slice(0, 16)
+    }
+  };
+}
+
+function watchLandingConfig() {
+  try {
+    onValue(ref(db, "config/landing"), (snap) => {
+      landingConfig = normalizeLandingConfig(snap.val());
+      renderLandingStats();
+    }, (err) => console.warn("Config da landing:", err));
+  } catch (err) {
+    console.warn("Config da landing:", err);
+  }
+}
+
+function renderLandingStats() {
+  const real = landingConfig.useRealStats;
+  const creators = allUsers.filter((u) => u.role !== "admin").length;
+  const unlocks = allLinks.reduce((a, l) => a + (Number(l.unlocks) || 0), 0);
+  const values = real
+    ? {
+        creators: creators > 0 ? `${compact(creators)}+` : "0",
+        followers: unlocks > 0 ? `${compact(unlocks)}+` : "0",
+        uptime: "99.9%"
+      }
+    : landingConfig.marketing;
+
+  const strip = $("#proofStrip");
+  if (strip) strip.dataset.mode = real ? "real" : "marketing";
+  const note = $("#proofModeNote");
+  if (note) note.hidden = !real;
+
+  ["creators", "followers", "uptime"].forEach((key) => {
+    $$(`[data-landing-stat="${key}"]`).forEach((el) => {
+      const next = String(values[key] ?? "—");
+      if (el.textContent === next) return;
+      el.textContent = next;
+      el.classList.remove("stat-pop");
+      void el.offsetWidth;
+      el.classList.add("stat-pop");
+    });
+  });
+}
+
+/* ---------------- microinterações ---------------- */
+function bindHeroSpotlight() {
+  const hero = $(".hero");
+  if (!hero || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  let raf = 0;
+  hero.addEventListener("pointermove", (e) => {
+    if (raf) return;
+    raf = requestAnimationFrame(() => {
+      raf = 0;
+      const rect = hero.getBoundingClientRect();
+      hero.style.setProperty("--mx", `${((e.clientX - rect.left) / rect.width) * 100}%`);
+      hero.style.setProperty("--my", `${((e.clientY - rect.top) / rect.height) * 100}%`);
+    });
+  }, { passive: true });
+}
+
+function staggerChips() {
+  $$("[data-chip]").forEach((chip, i) => {
+    chip.style.setProperty("--chip-delay", `${Math.min(i * 40, 680)}ms`);
+  });
 }
 
 /* ---------------- header / navegação ---------------- */
@@ -236,7 +343,7 @@ function renderLoggedIn(user) {
       <div class="aw-actions">
         <a class="btn btn-primary btn-block" href="inicio.html">${icon("layout", 18)} Abrir meu painel</a>
         <a class="btn btn-ghost btn-block" href="etapa.html">${icon("plus", 17)} Criar novo link</a>
-        <button class="btn btn-ghost btn-block" id="logoutBtn" style="color:#ff8b95;border-color:rgba(255,71,87,.25)">${icon("logout", 17)} Sair da conta</button>
+        <button class="btn btn-ghost btn-block" id="logoutBtn" style="color:#ff9c9c;border-color:rgba(255,71,87,.25)">${icon("logout", 17)} Sair da conta</button>
       </div>
       <div class="auth-foot">${icon("shieldCheck", 12)} Sessão ativa · ${escapeHtml(user.email || "")}</div>
     </div>`;
@@ -267,6 +374,7 @@ async function loadStatsAndRanking() {
     setStat("links", allLinks.length);
     setStat("views", totalViews);
     setStat("unlocks", totalUnlocks);
+    renderLandingStats();
 
     const wait = weekTotals(allLinks);
     const ranked = computeRanking(allUsers, allLinks, 7);
@@ -279,6 +387,7 @@ async function loadStatsAndRanking() {
   } catch (err) {
     console.warn("Falha ao carregar dados públicos:", err);
     renderPodium(els.podium, [], { ctaHref: "#auth" });
+    renderLandingStats();
   }
 }
 

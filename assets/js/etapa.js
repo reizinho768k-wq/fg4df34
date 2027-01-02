@@ -8,36 +8,37 @@ import {
   sanitizeUrl, hostOf, absoluteLink, copyText, setLoading, formatNumber
 } from "./ui.js";
 import { ACTION_TYPES, actionMeta, actionLabel, normalizeActions } from "./actions.js";
+import { openSupportChat } from "./chat.js";
 
 /* ---------------- templates ---------------- */
 const TEMPLATES = [
   {
-    id: "youtube", name: "YouTube Pro", tag: "Mais usado", icon: "youtube", color: "#ff5b6d",
-    accent: "#ff2b3d", accent2: "#ff9d2e", background: "fundo-2", effects: "none",
+    id: "youtube", name: "YouTube Pro", tag: "Mais usado", icon: "youtube", color: "#ff8d6f",
+    accent: "#ff2b3d", accent2: "#ff9d5c", background: "fundo-2", effects: "none",
     buttonLabel: "Desbloquear conteúdo", desc: "Inscrever, curtir e comentar",
     actions: ["youtube_sub", "youtube_like", "youtube_comment"]
   },
   {
-    id: "gamer", name: "Gamer Neon", tag: "Gamers", icon: "gamepad", color: "#b49aff",
-    accent: "#7c4dff", accent2: "#2ee6a8", background: "fundo-4", effects: "sparks",
+    id: "gamer", name: "Gamer Neon", tag: "Gamers", icon: "gamepad", color: "#f0c37a",
+    accent: "#d69a45", accent2: "#4be0a6", background: "fundo-4", effects: "sparks",
     buttonLabel: "Entrar no lobby", desc: "Canal, Discord e TikTok",
     actions: ["youtube_sub", "discord_join", "tiktok_follow"]
   },
   {
     id: "anime", name: "Anime Night", tag: "Anime", icon: "sparkles", color: "#ff9ec7",
-    accent: "#ff3d8f", accent2: "#7c4dff", background: "fundo-1", effects: "petals",
+    accent: "#ff3d8f", accent2: "#d69a45", background: "fundo-1", effects: "petals",
     buttonLabel: "Liberar episódio", desc: "YouTube, Instagram e TikTok",
     actions: ["youtube_sub", "instagram_follow", "tiktok_follow"]
   },
   {
-    id: "samurai", name: "Samurai Gold", tag: "Premium", icon: "crown", color: "#ffd77a",
-    accent: "#ffc43d", accent2: "#ff7a2e", background: "fundo-5", effects: "petals",
+    id: "samurai", name: "Samurai Gold", tag: "Premium", icon: "crown", color: "#ffdf9a",
+    accent: "#f4c35a", accent2: "#ff9d5c", background: "fundo-5", effects: "petals",
     buttonLabel: "Abrir recompensa", desc: "Visual dourado e exclusivo",
     actions: ["youtube_sub", "youtube_like", "web_visit"]
   },
   {
-    id: "influencer", name: "Influencer", tag: "Redes sociais", icon: "instagram", color: "#ff9b8a",
-    accent: "#ff7a5c", accent2: "#ff3d71", background: "fundo-6", effects: "none",
+    id: "influencer", name: "Influencer", tag: "Redes sociais", icon: "instagram", color: "#ff9d5c",
+    accent: "#ff7a5c", accent2: "#ff7a59", background: "fundo-6", effects: "none",
     buttonLabel: "Desbloquear agora", desc: "Instagram, TikTok e X",
     actions: ["instagram_follow", "tiktok_follow", "twitter_follow"]
   }
@@ -72,8 +73,8 @@ const state = {
   customBackground: "",
   blur: 8,
   overlay: 70,
-  accent: "#2f80ff",
-  accent2: "#ff3d71",
+  accent: "#17b897",
+  accent2: "#ff7a59",
   effects: "none",
   active: true,
   actions: []
@@ -104,6 +105,18 @@ boot();
 
 async function boot() {
   hydrateIcons();
+  $("#reportUserBtn")?.addEventListener("click", () => {
+    openSupportChat({
+      preset: {
+        subject: "Denunciar usuário",
+        source: "editor",
+        message: "Olá! Quero denunciar um usuário:\n\nUsuário: \nMotivo: "
+      }
+    }).catch((err) => {
+      console.error("Denúncia:", err);
+      toast("Suporte indisponível", "Tente novamente em instantes.", "error");
+    });
+  });
   bindStatic();
   renderCatalog();
   renderTemplates();
@@ -154,8 +167,8 @@ async function loadLink(id) {
     state.customBackground = link.customBackground || "";
     state.blur = Number.isFinite(Number(link.blur)) ? Number(link.blur) : 8;
     state.overlay = Number.isFinite(Number(link.overlay)) ? Number(link.overlay) : 70;
-    state.accent = /^#[0-9a-f]{6}$/i.test(link.accent || "") ? link.accent : "#2f80ff";
-    state.accent2 = /^#[0-9a-f]{6}$/i.test(link.accent2 || "") ? link.accent2 : "#ff3d71";
+    state.accent = /^#[0-9a-f]{6}$/i.test(link.accent || "") ? link.accent : "#17b897";
+    state.accent2 = /^#[0-9a-f]{6}$/i.test(link.accent2 || "") ? link.accent2 : "#ff7a59";
     state.effects = link.effects || "none";
     state.active = link.active !== false;
     state.actions = normalizeActions(link.actions);
@@ -452,28 +465,31 @@ function renderCatalog() {
   const host = $("#actionCatalog");
   if (!host) return;
   host.innerHTML = ACTION_TYPES.map((a) => {
-    const added = state.actions.some((x) => x.type === a.type);
+    const count = state.actions.filter((x) => x.type === a.type).length;
     return `
-      <button type="button" class="action-pick ${added ? "added" : ""}" data-add-action="${a.type}" style="--ac:${a.color}" ${added ? 'aria-disabled="true"' : ""}>
+      <button type="button" class="action-pick ${count ? "has-items" : ""}" data-add-action="${a.type}" style="--ac:${a.color}" title="Adicionar ${escapeHtml(a.label)}">
         <span class="ap-ic">${icon(a.icon, 14)}</span>
-        <span>${escapeHtml(a.label)}</span>
-        <span class="ap-plus">${icon(added ? "check" : "plus", 13)}</span>
+        <span class="ap-label">${escapeHtml(a.label)}</span>
+        ${count
+          ? `<span class="ap-count" aria-label="${count} no fluxo">${count}</span>`
+          : `<span class="ap-plus">${icon("plus", 13)}</span>`}
       </button>`;
   }).join("");
 }
 
 function addAction(type) {
   const meta = actionMeta(type);
-  if (state.actions.some((a) => a.type === type)) {
-    toast("Ação já adicionada", `"${meta.label}" já está no fluxo.`, "info", 2400);
-    return;
-  }
+  const previousCount = state.actions.filter((a) => a.type === type).length;
   state.actions.push({ type, url: "", label: "", seconds: meta.seconds });
-  afterActionsChange(`"${meta.label}" adicionada`);
+  const totalSame = previousCount + 1;
+  afterActionsChange(totalSame > 1
+    ? `"${meta.label}" adicionada novamente (${totalSame}×)`
+    : `"${meta.label}" adicionada`);
   setTimeout(() => {
-    const input = document.querySelector(`.sel-action[data-index="${state.actions.length - 1}"] [data-field="url"]`);
+    const row = document.querySelector(`.sel-action[data-index="${state.actions.length - 1}"]`);
+    const input = row?.querySelector('[data-field="url"]');
     input?.focus();
-    input?.scrollIntoView({ behavior: "smooth", block: "center" });
+    row?.scrollIntoView({ behavior: "smooth", block: "center" });
   }, 120);
 }
 
@@ -488,13 +504,13 @@ function afterActionsChange(message = "") {
 function renderActions() {
   const host = $("#selectedActions");
   const counter = $("#actionCounter");
-  if (counter) counter.textContent = `${state.actions.length} ação${state.actions.length === 1 ? "" : "ões"}`;
+  if (counter) counter.textContent = `${state.actions.length} ${state.actions.length === 1 ? "ação" : "ações"}`;
   if (!host) return;
 
   if (!state.actions.length) {
     host.innerHTML = `
       <div class="sel-empty">
-        <span style="color:#5b6b8a">${icon("layers", 20)}</span>
+        <span style="color:#70746e">${icon("layers", 20)}</span>
         <b>Nenhuma ação ainda</b>
         <p>Clique em uma ação acima para começar o fluxo.</p>
       </div>`;
@@ -743,7 +759,7 @@ function renderReview() {
       <div class="rv-row"><span>Modo</span><b>${escapeHtml(MODE_LABEL[state.mode])}</b></div>
       <div class="rv-row"><span>Proteção</span><b>${escapeHtml(protection)}</b></div>
       <div class="rv-row"><span>Fundo</span><b>${escapeHtml(state.customBackground ? "Personalizado" : state.background)}</b></div>
-      <div class="rv-row"><span>Status</span><b style="color:${state.active ? "#63e8bb" : "#ffd77a"}">${state.active ? "Ativo" : "Pausado"}</b></div>
+      <div class="rv-row"><span>Status</span><b style="color:${state.active ? "#8df0cf" : "#ffdf9a"}">${state.active ? "Ativo" : "Pausado"}</b></div>
       <div class="rv-dest">${icon("globe", 14)} ${escapeHtml(dest || "Nenhum destino definido")}</div>
       <div class="rv-row"><span>Criado em</span><b>${state.createdAt ? new Date(state.createdAt).toLocaleDateString("pt-BR") : "agora"}</b></div>
       <div class="${ready ? "rv-ok" : "notice warn"}" style="border:0;background:none;padding:2px 0">${icon(ready ? "checkCircle" : "alert", 14)} ${ready ? "Tudo certo para publicar." : "Complete os itens pendentes."}</div>
@@ -758,7 +774,7 @@ function renderReview() {
             <span>${escapeHtml(actionLabel(a.type, a.label))}</span>
             <small>${sanitizeUrl(a.url) ? hostOf(a.url) : "sem link"}</small>
           </div>`;
-        }).join("") : `<p style="font-size:10.5px;color:#7c8ba9">Nenhuma ação adicionada ainda.</p>`}
+        }).join("") : `<p style="font-size:10.5px;color:#90a3a1">Nenhuma ação adicionada ainda.</p>`}
       </div>
       <div class="rv-row"><span>Template</span><b>${escapeHtml(TEMPLATES.find((t) => t.id === state.template)?.name || "Personalizado")}</b></div>
       <div class="rv-row"><span>Efeito</span><b>${escapeHtml(state.effects)}</b></div>

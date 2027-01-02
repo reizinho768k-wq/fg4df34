@@ -523,9 +523,9 @@ function createTextures(THREE, a, b) {
 
   const bg = g.createRadialGradient(512, 512, 40, 512, 512, 560);
   bg.addColorStop(0, "#1b4a86");
-  bg.addColorStop(0.42, "#0e2344");
-  bg.addColorStop(0.78, "#081426");
-  bg.addColorStop(1, "#050c16");
+  bg.addColorStop(0.42, "#272b25");
+  bg.addColorStop(0.78, "#061f1c");
+  bg.addColorStop(1, "#041210");
   g.fillStyle = bg;
   g.fillRect(0, 0, 1024, 1024);
 
@@ -537,8 +537,8 @@ function createTextures(THREE, a, b) {
     g.fillStyle = rg;
     g.fillRect(0, 0, 1024, 1024);
   };
-  cornerGlow(60, 60, "rgba(47,128,255,.5)");
-  cornerGlow(964, 964, "rgba(255,61,113,.45)");
+  cornerGlow(60, 60, "rgba(23, 184, 151,.5)");
+  cornerGlow(964, 964, "rgba(255, 122, 89,.45)");
 
   g.strokeStyle = "rgba(55, 230, 255, .16)";
   g.lineWidth = 4;
@@ -569,7 +569,7 @@ function createTextures(THREE, a, b) {
   g.stroke();
 
   // linhas diagonais de luz
-  g.strokeStyle = "rgba(255, 61, 113, .12)";
+  g.strokeStyle = "rgba(255, 122, 89, .12)";
   g.lineWidth = 20;
   for (let i = -3; i <= 3; i++) {
     g.beginPath();
@@ -589,7 +589,7 @@ function createTextures(THREE, a, b) {
   g.beginPath();
   g.arc(512, 512, 250, 0, Math.PI * 2);
   g.fill();
-  g.strokeStyle = "rgba(255, 196, 61, .55)";
+  g.strokeStyle = "rgba(244, 195, 90, .55)";
   g.lineWidth = 6;
   g.beginPath();
   g.arc(512, 512, 235, 0, Math.PI * 2);
@@ -602,7 +602,7 @@ function createTextures(THREE, a, b) {
   g.lineWidth = 3;
   g.strokeText("SUBNESS", 512, 470);
 
-  g.fillStyle = "rgba(255, 196, 61, .98)";
+  g.fillStyle = "rgba(244, 195, 90, .98)";
   g.font = "800 46px system-ui, -apple-system, Segoe UI, sans-serif";
   g.fillText("BATALHA PELO TOPO", 512, 600);
 
@@ -630,23 +630,23 @@ function createTextures(THREE, a, b) {
   apronCanvas.height = 128;
   const ap = apronCanvas.getContext("2d");
   const apg = ap.createLinearGradient(0, 0, 0, 128);
-  apg.addColorStop(0, "#0a1a30");
-  apg.addColorStop(0.5, "#08111f");
-  apg.addColorStop(1, "#050b15");
+  apg.addColorStop(0, "#082824");
+  apg.addColorStop(0.5, "#061a17");
+  apg.addColorStop(1, "#04110f");
   ap.fillStyle = apg;
   ap.fillRect(0, 0, 2048, 128);
   ap.fillStyle = "rgba(55, 230, 255, .9)";
   ap.fillRect(0, 4, 2048, 4);
-  ap.fillStyle = "rgba(255, 61, 113, .9)";
+  ap.fillStyle = "rgba(255, 122, 89, .9)";
   ap.fillRect(0, 120, 2048, 4);
   ap.textAlign = "center";
   ap.textBaseline = "middle";
   for (let i = 0; i < 4; i++) {
     const cx = 256 + i * 512;
-    ap.fillStyle = "#f2f6ff";
+    ap.fillStyle = "#f6f2e9";
     ap.font = "900 54px system-ui, -apple-system, Segoe UI, sans-serif";
     ap.fillText("SUBNESS", cx, 56);
-    ap.fillStyle = "rgba(255, 196, 61, .95)";
+    ap.fillStyle = "rgba(244, 195, 90, .95)";
     ap.font = "800 22px system-ui, -apple-system, Segoe UI, sans-serif";
     ap.fillText("BATALHA PELO TOPO", cx, 94);
     ap.fillStyle = "rgba(55, 230, 255, .9)";
@@ -663,9 +663,9 @@ function createTextures(THREE, a, b) {
   screenCanvas.height = 512;
   const s = screenCanvas.getContext("2d");
   const sbg = s.createLinearGradient(0, 0, 1024, 512);
-  sbg.addColorStop(0, "#0a1730");
-  sbg.addColorStop(0.5, "#102a52");
-  sbg.addColorStop(1, "#0a1730");
+  sbg.addColorStop(0, "#082622");
+  sbg.addColorStop(0.5, "#2f332d");
+  sbg.addColorStop(1, "#082622");
   s.fillStyle = sbg;
   s.fillRect(0, 0, 1024, 512);
 
@@ -675,21 +675,21 @@ function createTextures(THREE, a, b) {
 
   s.textAlign = "center";
   s.textBaseline = "middle";
-  s.fillStyle = "#f2f6ff";
+  s.fillStyle = "#f6f2e9";
   s.font = "900 120px system-ui, -apple-system, Segoe UI, sans-serif";
   s.fillText("SUBNESS", 512, 150);
 
-  s.fillStyle = "rgba(255, 61, 113, .95)";
+  s.fillStyle = "rgba(255, 122, 89, .95)";
   s.font = "800 34px system-ui, -apple-system, Segoe UI, sans-serif";
   s.fillText("AO VIVO · BATALHA PELO TOPO", 512, 236);
 
-  s.fillStyle = "#9bc6ff";
+  s.fillStyle = "#9eead7";
   s.font = "800 40px system-ui, -apple-system, Segoe UI, sans-serif";
   s.fillText(`TOP 1  @${String(a.handle || "seu_link")}`, 512, 330);
-  s.fillStyle = "#ff8ba0";
+  s.fillStyle = "#ffa48c";
   s.fillText(`TOP 2  @${String(b.handle || "rival")}`, 512, 400);
 
-  s.fillStyle = "rgba(255, 196, 61, .9)";
+  s.fillStyle = "rgba(244, 195, 90, .9)";
   s.font = "700 26px system-ui, -apple-system, Segoe UI, sans-serif";
   s.fillText("SUBNESS.SHOP", 512, 470);
 

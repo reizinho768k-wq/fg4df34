@@ -90,10 +90,25 @@ const I = {
   discord: '<path d="M20.3 4.4A19.8 19.8 0 0 0 15.4 3l-.6 1.2a18.2 18.2 0 0 0-5.6 0L8.6 3a19.8 19.8 0 0 0-4.9 1.4C.7 8.9-.3 13.3.2 17.6a19.9 19.9 0 0 0 6 3l1.3-2.1c-.7-.3-1.4-.6-2-1l.5-.4a14.2 14.2 0 0 0 12 0l.5.4c-.7.4-1.3.8-2 1l1.3 2.1a19.9 19.9 0 0 0 6-3c.6-5-1-9.3-3.5-13.2ZM8.1 14.9c-1.2 0-2.1-1.1-2.1-2.4s.9-2.4 2.1-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4Zm7.8 0c-1.2 0-2.1-1.1-2.1-2.4s.9-2.4 2.1-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4Z"/>',
   twitter: '<path d="M18.9 2H22l-6.8 7.8L23 22h-6.3l-4.9-6.4L6.2 22H3l7.3-8.4L2 2h6.5l4.4 5.9L18.9 2Zm-1.1 17.9h1.7L7.6 3.9H5.8l12 16Z"/>',
   telegram: '<path d="M21.9 3.3 2.7 10.7c-1.1.4-1.1 1.1-.2 1.4l4.9 1.5 1.9 5.8c.2.6.4.8 1 .8.5 0 .7-.2 1-.5l2.4-2.3 4.9 3.6c.9.5 1.6.2 1.8-.8l3.3-15.4c.3-1.3-.5-1.9-1.8-1.5ZM8.9 13.4l10.6-6.7c.5-.3 1-.1.6.2l-9 8.1-.4 3.5-1.8-5.1Z"/>',
-  kick: '<path d="M3 3h5v6h3V3h5v6l-3 3 3 3v6h-5v-6h-3v6H3V3Z"/>'
+  kick: '<path d="M3 3h5v6h3V3h5v6l-3 3 3 3v6h-5v-6h-3v6H3V3Z"/>',
+  // novas plataformas / utilidades
+  seal: '<path d="m12 2 2.4 1.8 3-.1 1 2.8 2.6 1.5-.8 2.9 1.2 2.7-2.2 2-.3 3-3 .7-1.9 2.3L12 20.9l-2.9.5-1.9-2.3-3-.7-.3-3-2.2-2 1.2-2.7-.8-2.9 2.6-1.5 1-2.8 3 .1L12 2Z"/><path d="m8.6 12 2.3 2.3 4.4-4.6" stroke="#070b0e" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+  roblox: '<path d="M5.2 2.5 21.5 6.8l-2.7 14.7L2.5 17.2 5.2 2.5Zm4.9 7.2-.8 3.8 3.8.8.8-3.8-3.8-.8Z"/>',
+  onlyfans: '<circle cx="12" cy="12" r="9.2"/><path d="M15.3 8.1c-2.3-.6-4.1.6-4.6 2.6-.5 2 .6 3.5 2.3 3.5 1.5 0 2.4-1.1 2.4-2.2 0-1.1-.8-1.8-1.8-1.8-.8 0-1.4.4-1.7 1" fill="none" stroke="#070b0e" stroke-width="1.9" stroke-linecap="round"/>',
+  snapchat: '<path d="M12 2.6c3 0 5.1 2.1 5.1 5.2 0 .7-.1 1.4-.1 1.9.4.2.9.1 1.4-.2.7-.4 1.5.5.8 1.2-.5.5-1.4.9-2.1 1.2.8 2.3 2.5 4.1 4.6 4.5.5.1.6.8.1 1.1-.8.5-1.8.7-2.7.8-.2.1-.3.6-.5 1-.2.5-.8.6-1.3.3-.7-.3-1.5-.6-2.6-.6-1.6 0-2.3.7-3.7.7s-2.1-.7-3.7-.7c-1.1 0-1.9.3-2.6.6-.5.3-1.1.2-1.3-.3-.2-.4-.3-.9-.5-1-.9-.1-1.9-.3-2.7-.8-.5-.3-.4-1 .1-1.1 2.1-.4 3.8-2.2 4.6-4.5-.7-.3-1.6-.7-2.1-1.2-.7-.7.1-1.6.8-1.2.5.3 1 .4 1.4.2 0-.5-.1-1.2-.1-1.9 0-3.1 2.1-5.2 5.1-5.2Z"/>',
+  reddit: '<path d="M22 12.2c0-1.3-1-2.3-2.3-2.3-.6 0-1.2.2-1.6.6a11 11 0 0 0-5.3-1.6l.9-4.1 2.9.6a1.7 1.7 0 1 0 .2-1.1L13.5 3.5a.6.6 0 0 0-.7.4l-1 4.9c-2 .1-3.9.7-5.4 1.6-.4-.4-.9-.6-1.5-.6A2.3 2.3 0 0 0 2 12.1c0 .9.5 1.7 1.2 2.1v.6c0 3.3 3.9 6 8.8 6s8.8-2.7 8.8-6v-.6c.7-.4 1.2-1.2 1.2-2ZM7.5 13.2a1.4 1.4 0 1 1 2.8 0 1.4 1.4 0 0 1-2.8 0Zm7.3 4.2c-.8.8-2.2 1.1-3.8 1.1s-3-.3-3.8-1.1a.6.6 0 0 1 .8-.8c.5.5 1.6.7 3 .7s2.5-.2 3-.7a.6.6 0 0 1 .8.8Zm-.1-2.8a1.4 1.4 0 1 1 0-2.8 1.4 1.4 0 0 1 0 2.8Z"/>',
+  linkedin: '<rect x="3" y="3" width="18" height="18" rx="3.5"/><path d="M7.6 10v7M7.6 6.9v.1M11.5 17v-4c0-1.5.9-2.5 2.3-2.5s2.3 1 2.3 2.5v4M11.5 10.5V17" fill="none" stroke="#070b0e" stroke-width="1.9" stroke-linecap="round"/>',
+  pinterest: '<circle cx="12" cy="12" r="9.3"/><path d="M11.2 7.6c-1.9.3-3 1.8-2.8 3.5.1.8.5 1.4 1 1.8M11.4 9.2c1.9-.6 3.8.4 4 2.3.2 2-1.2 3.8-3 3.8-.9 0-1.6-.4-1.9-1M10.5 12.2 8.8 19" fill="none" stroke="#070b0e" stroke-width="1.9" stroke-linecap="round"/>',
+  appstore: '<path d="M16.4 12.7c0-2 1.6-3 1.7-3.1-1-1.4-2.4-1.6-2.9-1.6-1.2-.1-2.4.7-3 .7-.6 0-1.6-.7-2.6-.7-1.3 0-2.6.8-3.3 2-1.4 2.4-.4 6 1 8 .7 1 1.5 2.1 2.5 2 1-.1 1.4-.7 2.6-.7s1.6.7 2.6.7c1.1 0 1.8-1 2.5-2 .8-1.1 1.1-2.2 1.1-2.3 0 0-2.1-.8-2.2-3ZM14.4 6.5c.6-.7 1-1.7.9-2.7-.9 0-2 .6-2.6 1.3-.5.6-1 1.6-.9 2.6 1 .1 2-.5 2.6-1.2Z"/>',
+  googleplay: '<path d="M4 3.3v17.4c0 .4.4.6.7.4l9.1-8.3c.3-.3.3-.7 0-.9L4.7 2.9c-.3-.2-.7 0-.7.4Zm10.8 7.1 2.5-2.3-9.6-5.5 7.1 7.8Zm0 3.2-7.1 7.8 9.6-5.5-2.5-2.3Zm3.8-2.3-1.9 1.7 1.9 1.7 2.5-1.4c.6-.4.6-1.2 0-1.6l-2.5-1.4Z"/>',
+  soundcloud: '<path d="M2.5 17.5h1.2v-4.2H2.5v4.2Zm2.3 0h1.2v-5.8H4.8v5.8Zm2.3 0h1.2V9.2H7.1v8.3Zm2.3 0h1.1V7.6H9.4v9.9Zm2.4 0h1V5.9c-.3-.1-.7-.1-1 0v11.6Zm2.3 0h5.3c1.9 0 3.4-1.5 3.4-3.4 0-1.8-1.4-3.3-3.2-3.4-.2-2.6-2.3-4.6-4.9-4.6-.2 0-.4 0-.6.1v11.3Z"/>',
+  send: '<path d="M22 2 11 13M22 2l-7 20-4-9-9-4 20-7Z"/>',
+  book: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M4 19.5V5a2 2 0 0 1 2-2h13v18H6.5A2.5 2.5 0 0 0 4 19.5ZM4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/>',
+  message: '<path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9 9 0 0 1-3.8-.8L3 21l1.9-5A8.2 8.2 0 0 1 4 11.5a8.5 8.5 0 0 1 8.5-8.4A8.4 8.4 0 0 1 21 11.5Z"/>',
+  chat: '<path d="M21 15a2 2 0 0 1-2 2H8l-5 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10Z"/><path d="M8 9h8M8 13h5"/>'
 };
 
-const FILLED = new Set(['bolt', 'flame', 'sparkles', 'star', 'crown', 'play', 'heart', 'youtube', 'tiktok', 'discord', 'twitter', 'telegram', 'facebook', 'kick', 'whatsapp', 'music']);
+const FILLED = new Set(['bolt', 'flame', 'sparkles', 'star', 'crown', 'play', 'heart', 'youtube', 'tiktok', 'discord', 'twitter', 'telegram', 'facebook', 'kick', 'whatsapp', 'music', 'seal', 'send', 'message', 'chat', 'roblox', 'onlyfans', 'snapchat', 'reddit', 'linkedin', 'pinterest', 'appstore', 'googleplay', 'soundcloud']);
 
 export function icon(name, size = 18) {
   const body = I[name] || I.info;
@@ -299,7 +314,7 @@ export function confirmDialog({ title = 'Confirmar', message = '', confirmText =
       <div class="modal-backdrop"></div>
       <div class="modal" role="dialog" aria-modal="true">
         <div class="modal-head">
-          <span class="mic" style="background:${danger ? 'rgba(255,71,87,.12)' : ''};border-color:${danger ? 'rgba(255,71,87,.25)' : ''};color:${danger ? '#ff8b95' : ''}">${icon(danger ? 'alert' : 'info', 19)}</span>
+          <span class="mic" style="background:${danger ? 'rgba(255,71,87,.12)' : ''};border-color:${danger ? 'rgba(255,71,87,.25)' : ''};color:${danger ? '#ff9c9c' : ''}">${icon(danger ? 'alert' : 'info', 19)}</span>
           <div><h3>${escapeHtml(title)}</h3><p>${escapeHtml(message)}</p></div>
           <button class="modal-close" aria-label="Fechar">${icon('close', 16)}</button>
         </div>
@@ -345,8 +360,12 @@ export function toCSV(rows) {
 export function avatarHTML(user, size = 40, cls = '') {
   const name = user?.name || user?.displayName || user?.email || 'SubNess';
   const style = `--size:${size}px`;
-  if (user?.avatar) {
-    return `<span class="avatar ${cls}" style="${style}"><img src="${escapeHtml(user.avatar)}" alt="${escapeHtml(name)}" loading="lazy"></span>`;
+  const rawAvatar = String(user?.avatar || '').trim();
+  const avatar = /^data:image\/(?:png|jpe?g|webp|gif);base64,[a-z0-9+/=]+$/i.test(rawAvatar)
+    ? (rawAvatar.length <= 400000 ? rawAvatar : '')
+    : sanitizeUrl(rawAvatar);
+  if (avatar) {
+    return `<span class="avatar ${cls}" style="${style}"><img src="${escapeHtml(avatar)}" alt="${escapeHtml(name)}" loading="lazy"></span>`;
   }
   const hue = [...String(name)].reduce((a, c) => a + c.charCodeAt(0), 0) % 360;
   return `<span class="avatar ${cls}" style="${style};background:linear-gradient(135deg,hsl(${hue} 90% 62%),hsl(${(hue + 55) % 360} 85% 48%))">${escapeHtml(initials(name))}</span>`;
@@ -355,8 +374,8 @@ export function avatarHTML(user, size = 40, cls = '') {
 /* ---------------- planos ---------------- */
 export const PLANS = [
   { id: 'bronze', name: 'Bronze', min: 0, icon: 'medal', color: '#d08a54', next: 100 },
-  { id: 'prata', name: 'Prata', min: 100, icon: 'medal', color: '#cdd7e8', next: 1000 },
-  { id: 'ouro', name: 'Ouro', min: 1000, icon: 'crown', color: '#ffc43d', next: 5000 },
+  { id: 'prata', name: 'Prata', min: 100, icon: 'medal', color: '#d9ddd7', next: 1000 },
+  { id: 'ouro', name: 'Ouro', min: 1000, icon: 'crown', color: '#f4c35a', next: 5000 },
   { id: 'diamante', name: 'Diamante', min: 5000, icon: 'sparkles', color: '#7cd4ff', next: 5000 }
 ];
 
@@ -385,7 +404,7 @@ export function confetti(count = 34) {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const host = document.createElement('div');
   host.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:400;overflow:hidden';
-  const colors = ['#ff3d71', '#2f80ff', '#7c4dff', '#2ee6a8', '#ffc43d', '#ff8a5c'];
+  const colors = ['#ff7a59', '#17b897', '#d69a45', '#4be0a6', '#f4c35a', '#ff9d5c'];
   for (let i = 0; i < count; i++) {
     const p = document.createElement('i');
     const size = 6 + Math.random() * 8;

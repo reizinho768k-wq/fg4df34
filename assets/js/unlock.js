@@ -9,6 +9,7 @@ import {
 } from "./ui.js";
 import { actionMeta, actionLabel, actionSeconds } from "./actions.js";
 import { mountAds, injectGlobalAds } from "./ads.js";
+import { openSupportChat } from "./chat.js";
 
 const root = $("#unlockRoot");
 const shareTop = $("#shareTop");
@@ -29,6 +30,7 @@ boot();
 async function boot() {
   hydrateIcons();
   bindDelegates();
+  bindReport();
 
   const params = new URLSearchParams(location.search);
   linkId = String(params.get("id") || "").trim();
@@ -83,8 +85,8 @@ function applyTheme() {
 
   document.body.style.setProperty("--bg-blur", `${Math.max(0, Math.min(20, Number(link.blur) || 0))}px`);
   document.body.style.setProperty("--bg-overlay", String(Math.max(0, Math.min(95, Number(link.overlay) || 70)) / 100));
-  document.body.style.setProperty("--accent", validColor(link.accent) || "#2f80ff");
-  document.body.style.setProperty("--accent2", validColor(link.accent2) || "#ff3d71");
+  document.body.style.setProperty("--accent", validColor(link.accent) || "#17b897");
+  document.body.style.setProperty("--accent2", validColor(link.accent2) || "#ff7a59");
   document.body.dataset.mode = link.mode || "url";
 
   const title = link.title || "Conteúdo protegido";
@@ -93,10 +95,28 @@ function applyTheme() {
   if (og) og.setAttribute("content", title);
   const ogDesc = document.querySelector('meta[property="og:description"]');
   if (ogDesc) ogDesc.setAttribute("content", link.description || "Complete as ações para desbloquear este conteúdo.");
-  const report = $("#reportLink");
-  if (report) report.href = `mailto:suporte@subness.app?subject=${encodeURIComponent("Denúncia de link SubNess")}&body=${encodeURIComponent(`Link: ${location.href}\nCriador: @${link.ownerHandle || "criador"}`)}`;
-
   initEffects(link.effects || "none");
+}
+
+/* ---------------- denúncia (chat com a administração) ---------------- */
+function bindReport() {
+  const report = $("#reportLink");
+  if (!report) return;
+  report.setAttribute("href", "#");
+  report.addEventListener("click", (e) => {
+    e.preventDefault();
+    const owner = link?.ownerHandle ? `@${link.ownerHandle}` : "@criador";
+    openSupportChat({
+      preset: {
+        subject: "Denúncia de link",
+        source: "denuncia",
+        message: `Olá! Quero denunciar este link:\n\nLink: ${location.href}\nCriador: ${owner}\nMotivo: `
+      }
+    }).catch((err) => {
+      console.error("Denúncia:", err);
+      toast("Suporte indisponível", "Tente novamente em instantes.", "error");
+    });
+  });
 }
 
 function validColor(value) {

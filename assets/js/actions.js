@@ -20,7 +20,7 @@ export const ACTION_TYPES = [
     short: "Curtir",
     platform: "YouTube",
     icon: "play",
-    color: "#ff5b6d",
+    color: "#ff8d6f",
     placeholder: "https://youtube.com/watch?v=...",
     hint: "Cole o link do vídeo que o visitante deve curtir.",
     seconds: 4
@@ -42,7 +42,7 @@ export const ACTION_TYPES = [
     short: "Comentar",
     platform: "YouTube",
     icon: "comment",
-    color: "#ff8a5c",
+    color: "#ff9d5c",
     placeholder: "https://youtube.com/watch?v=...",
     hint: "O visitante abre o vídeo e deixa um comentário.",
     seconds: 5
@@ -75,7 +75,7 @@ export const ACTION_TYPES = [
     short: "Seguir",
     platform: "TikTok",
     icon: "tiktok",
-    color: "#e9f1ff",
+    color: "#f3efe6",
     placeholder: "https://tiktok.com/@seuperfil",
     hint: "Cole o link do seu perfil do TikTok.",
     seconds: 4
@@ -86,7 +86,7 @@ export const ACTION_TYPES = [
     short: "Curtir",
     platform: "TikTok",
     icon: "heart",
-    color: "#e9f1ff",
+    color: "#f3efe6",
     placeholder: "https://tiktok.com/@seuperfil/video/...",
     hint: "Cole o link do vídeo que deve receber o like.",
     seconds: 4
@@ -97,7 +97,7 @@ export const ACTION_TYPES = [
     short: "Seguir",
     platform: "X / Twitter",
     icon: "twitter",
-    color: "#b46bff",
+    color: "#e6ad5c",
     placeholder: "https://x.com/seuperfil",
     hint: "Cole o link do seu perfil no X (Twitter).",
     seconds: 4
@@ -119,7 +119,7 @@ export const ACTION_TYPES = [
     short: "Entrar",
     platform: "Telegram",
     icon: "telegram",
-    color: "#4cb6ff",
+    color: "#38d6bd",
     placeholder: "https://t.me/seucanal",
     hint: "Cole o link do canal ou grupo do Telegram.",
     seconds: 4
@@ -130,7 +130,7 @@ export const ACTION_TYPES = [
     short: "Seguir",
     platform: "Twitch",
     icon: "twitch",
-    color: "#b46bff",
+    color: "#e6ad5c",
     placeholder: "https://twitch.tv/seucanal",
     hint: "Cole o link do seu canal na Twitch.",
     seconds: 4
@@ -163,7 +163,7 @@ export const ACTION_TYPES = [
     short: "Seguir",
     platform: "Facebook",
     icon: "facebook",
-    color: "#4d94ff",
+    color: "#22c9a6",
     placeholder: "https://facebook.com/suapagina",
     hint: "Cole o link da sua página ou perfil público.",
     seconds: 4
@@ -174,7 +174,7 @@ export const ACTION_TYPES = [
     short: "Visitar",
     platform: "Site",
     icon: "globe",
-    color: "#63e8bb",
+    color: "#8df0cf",
     placeholder: "https://seusite.com",
     hint: "Qualquer página pública: loja, blog, portfólio ou landing page.",
     seconds: 4
