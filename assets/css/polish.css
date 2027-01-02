@@ -1,0 +1,123 @@
+/* ============================================================
+   SubNess v2 — camada de acabamento visual e microanimações
+   Carregada por último em todas as páginas. Regras aditivas:
+   não removem nem substituem os estilos base de cada tela.
+   ============================================================ */
+:root {
+  --ring-focus: 0 0 0 3px rgba(23, 184, 151, .26);
+  --lift-1: 0 12px 30px rgba(0, 0, 0, .3);
+  --lift-2: 0 24px 60px rgba(0, 0, 0, .46);
+  --grad-accent: linear-gradient(120deg, #4be0a6 0%, #17b897 46%, #d69a45 78%, #ff7a59 100%);
+}
+
+html { scroll-behavior: smooth; -webkit-tap-highlight-color: transparent; }
+body { text-rendering: optimizeLegibility; }
+
+:where(a, button, summary, [tabindex]):focus-visible {
+  outline: 2px solid rgba(125, 227, 205, .72);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+
+/* ---------------- marca com respiração suave ---------------- */
+.brand-mark { animation: markGlow 5.5s ease-in-out infinite; }
+@keyframes markGlow {
+  0%, 100% { box-shadow: 0 0 18px rgba(23, 184, 151, .38), inset 0 0 12px rgba(255, 255, 255, .12); }
+  50% { box-shadow: 0 0 28px rgba(23, 184, 151, .62), inset 0 0 12px rgba(255, 255, 255, .16); }
+}
+
+/* ---------------- botão principal com brilho que atravessa ---------------- */
+.btn-primary { position: relative; overflow: hidden; isolation: isolate; }
+.btn-primary::after {
+  content: "";
+  position: absolute;
+  top: -45%; bottom: -45%; left: -70%; width: 45%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .34), transparent);
+  transform: skewX(-18deg) translateX(0);
+  transition: transform .7s var(--ease);
+  pointer-events: none;
+}
+.btn-primary:hover::after,
+.btn-primary:focus-visible::after { transform: skewX(-18deg) translateX(460%); }
+
+/* ---------------- hero: refletor que segue o mouse ---------------- */
+.hero { position: relative; isolation: isolate; }
+.hero::before {
+  content: "";
+  position: absolute; inset: -6% -4% 0; z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(480px circle at var(--mx, 72%) var(--my, 24%), rgba(23, 184, 151, .2), transparent 62%),
+    radial-gradient(360px circle at var(--mx, 72%) var(--my, 24%), rgba(255, 122, 89, .09), transparent 60%);
+  transition: opacity .5s;
+}
+
+/* ---------------- cartões: elevação e contorno ---------------- */
+.stat-card { transition: transform .28s var(--ease), border-color .28s, box-shadow .28s; }
+.stat-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(23, 184, 151, .3);
+  box-shadow: var(--lift-1), inset 0 1px 0 rgba(255, 255, 255, .05);
+}
+.stat-card:hover .sc-ic { transform: translateY(-2px) rotate(-5deg); }
+.sc-ic { transition: transform .32s var(--ease); }
+
+.panel-box { transition: border-color .25s, box-shadow .25s; }
+.panel-box:hover { border-color: rgba(168, 205, 190, .19); }
+
+.quick-item .qi { transition: transform .25s var(--ease), background .25s, border-color .25s; }
+.quick-item:hover .qi { transform: scale(1.08) rotate(-6deg); }
+
+.step-card .step-ic { transition: transform .3s var(--ease), box-shadow .3s; }
+.step-card:hover .step-ic { transform: translateY(-3px) rotate(-5deg); box-shadow: 0 10px 24px rgba(0, 0, 0, .25); }
+
+.proof-cell .pc-body strong { transition: filter .3s; }
+.proof-cell:hover .pc-body strong { filter: drop-shadow(0 8px 24px rgba(0, 0, 0, .35)) brightness(1.06); }
+
+/* ---------------- barra lateral ---------------- */
+.sb-item.active { box-shadow: inset 3px 0 0 #22c9a6, 0 8px 22px rgba(23, 184, 151, .12); }
+.sb-create { position: relative; overflow: hidden; }
+.sb-create::after {
+  content: "";
+  position: absolute; inset: 0;
+  background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, .22) 50%, transparent 70%);
+  transform: translateX(-110%);
+  transition: transform .7s var(--ease);
+  pointer-events: none;
+}
+.sb-create:hover::after { transform: translateX(110%); }
+
+/* ---------------- rodapés / créditos ---------------- */
+.sb-copy {
+  text-align: center;
+  font-size: 9.5px;
+  letter-spacing: .05em;
+  color: #5c716e;
+  padding: 2px 0 1px;
+  user-select: none;
+}
+.ag-copy {
+  flex-basis: 100%;
+  text-align: center;
+  font-size: 9.5px;
+  letter-spacing: .05em;
+  color: #5c716e;
+  margin-top: 2px;
+}
+.uf-copy { color: #6c8180; font-size: 10.5px; }
+.uf-left { gap: 8px; }
+
+/* ---------------- entradas suaves nas páginas ---------------- */
+.app-content { animation: snPageIn .45s var(--ease) both; }
+@keyframes snPageIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ---------------- respeito a quem prefere menos movimento ---------------- */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .hero::before, .btn-primary::after, .sb-create::after, .proof-strip::before { display: none; }
+  .brand-mark, .app-content, .hero-copy > *, .auth-wrap,
+  .plat-chip, .support-fab, .support-fab .sf-dot, .proof-cell strong.stat-pop { animation: none; }
+}
